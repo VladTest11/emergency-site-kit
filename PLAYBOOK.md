@@ -162,6 +162,12 @@ list shows no name/phone/address.)
   **"Poveži obe porodice"**, phone **both families and the host** and get a yes from each, for this place and these
   people. Requests sent before the question was added (13.12.) never saw it — the box shows them as not sharing;
   ask by phone. Both requests and the offer become "Povezano"; two matches are logged.
+- **Agreed by phone despite the form** (the host accepts the pet after all, a family that did not tick sharing now
+  agrees, a family of 4 takes a place for 3): the suggestions only filter what is shown, they never block a match.
+  Type the offer number into **"Ili ručno"** and click **"Poveži"**; for two families sharing, do it in each
+  family's card with the same offer number. **Write what was agreed, with whom and when, in the note field before
+  clicking** (e.g. "domaćin pristao na psa, telefonom 14.12.") — the form answers themselves cannot be changed, so
+  the note is the only record that the exception was agreed.
 - After any match: give each side only the other's name and phone. The family also gets the address (or a map
   link, see below) once the host has agreed. Nothing else is passed on.
 - An offer with spare capacity can be made available again from "Povezano" with **"Označi provereno"**.
