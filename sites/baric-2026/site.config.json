@@ -36,6 +36,7 @@
     "email": "smestaj.baric@gmail.com",
     "fromName": "Smestaj Baric",
     "maxPerHour": 10,
+    "digestUtcHour": 8,
     "subjects": {
       "housing_offer": "Nova ponuda smeštaja",
       "housing_request": "Novi zahtev za smeštaj"

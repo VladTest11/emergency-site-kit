@@ -87,6 +87,25 @@ short public fields — never names, phones, addresses or free text.
 Free Resend plan: 100 e-mails/day. Sending from `onboarding@resend.dev` only works to the Resend account's own address —
 which is exactly the alert recipient, so no domain setup is needed.
 
+### Daily summary e-mail (5 minutes, after the alerts)
+
+Needs `"digestUtcHour"` in `"alerts"` (e.g. `8` = 9:00 Belgrade in winter, 10:00 in summer). Every morning one
+e-mail lists:
+- how many entries wait in each form, and for how long;
+- placements made 3 days earlier, so you call and check on the family;
+- a backup reminder;
+- the data-deletion date, once it is within 30 days.
+
+**It is sent even on a quiet day, so a missing e-mail means something is broken.** Like the alerts, it carries only
+counts and entry numbers.
+
+1. **[you]** Supabase → **Integrations** → **Cron** → enable it (if it offers a button; if it says already enabled,
+   go on).
+2. **[Claude]** copies `sites/<slug>/digest.sql` to the clipboard.
+3. **[you]** New SQL tab → Cmd+V → Run → "Success".
+4. **[you]** Test it now instead of waiting for the morning: new SQL tab → `select public.fb_daily_digest();` → Run.
+   The e-mail "Dnevni pregled …" should arrive within a minute (also check Spam).
+
 ## 3. Publish
 
 **[Claude]** "Deploy <slug> to GitHub Pages as repo <name>." (runs `tools/deploy-gh.sh` — it refuses a site without
@@ -136,6 +155,27 @@ public list shows no name/phone/address, then delete the test entry.
 - **"Preuzmi CSV"** gives a spreadsheet you can hand to the Red Cross or municipality.
 - If someone reports abuse: set the offer to **"Odbij"**, write why in "Interna beleška", and if it is a crime, call 192.
 
+### Daily backup (Supabase's free plan keeps no backups)
+
+The database is the only record of who was placed where. Every day, ideally when the morning summary arrives:
+1. Admin page → on **each tab**, including **"Povezivanja"**, click **"Preuzmi CSV"**.
+2. Move the files into an **encrypted** place, never the plain Downloads folder. These files hold names and phone
+   numbers of displaced people. On a Mac, do this once:
+   - Open **Disk Utility** → **File → New Image → Blank Image**.
+   - Name it e.g. `rezerva`, size 100 MB, **Encryption: 128-bit AES**, choose a strong password.
+   - Double-click the image to open it, and drop the CSVs in it.
+3. Keep only the last ~7 days and delete older copies. Every copy is personal data that the privacy notice promises
+   to delete by the deletion date (section 6).
+
+### The morning summary did not arrive
+
+Check Spam first, then:
+1. **Open the site.** If forms give errors, Supabase may have **paused** the project: the free plan pauses after
+   about a week of low activity. Supabase dashboard → the project shows "Paused" → **Restore**.
+2. **Resend dashboard → Logs / Usage.** Has the 100-a-day quota run out, or was the key revoked?
+3. **Supabase → Integrations → Cron → `fb_daily_digest` → run history.** Does it show an error?
+4. Then tell the developer what you saw.
+
 ### Spam flood (an e-mail "Neuobičajena aktivnost" arrived, or the admin queue is full of junk)
 
 The built-in protections: each address may send 5 submissions per 10 minutes and 20 per day, each form takes at most 20
@@ -174,5 +214,7 @@ script only — Cyrillic is generated automatically.
 1. Remove the forms from `home` in the config, add a closing note to `info.sr.md`, rebuild, redeploy.
 2. On the `retentionUntil` date: SQL Editor → `select public.fb_purge(0);` (deletes everything), then delete the
    Supabase project (Project Settings → General → Delete project) and the GitHub repo.
+   Also delete every CSV backup (the encrypted image from "Daily backup") and the alert/summary e-mails in the site's
+   Gmail.
 3. Cancel paid extras (e.g. LoopiaDNS) and decide whether to renew the domain — an expired domain can be bought by
    someone else and used to impersonate the site, so consider keeping it a year longer with a "closed" notice.

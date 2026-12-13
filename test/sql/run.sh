@@ -31,3 +31,11 @@ if [ -f "$DIR/sites/$SLUG/alerts.sql" ]; then
   psql < "$DIR/test/sql/alerts-check.sql"
   psql < "$DIR/test/sql/alerts-throttle.sql"
 fi
+if [ -f "$DIR/sites/$SLUG/digest.sql" ]; then
+  # plain Postgres has no pg_cron: the stand-in from digest-stubs.sql replaces it
+  psql < "$DIR/test/sql/digest-stubs.sql"
+  grep -v 'create extension if not exists pg_cron' "$DIR/sites/$SLUG/digest.sql" | psql
+  grep -v 'create extension if not exists pg_cron' "$DIR/sites/$SLUG/digest.sql" | psql
+  echo "PASS digest.sql applies twice without error"
+  psql < "$DIR/test/sql/digest-test.sql"
+fi

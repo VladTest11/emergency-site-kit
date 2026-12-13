@@ -7,7 +7,7 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadSite, generateSql, generateAlertsSql } from './gen-sql.mjs';
+import { loadSite, generateSql, generateAlertsSql, generateDigestSql } from './gen-sql.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -69,6 +69,8 @@ export function build(slug) {
   writeFileSync(join(ROOT, 'sites', slug, 'schema.sql'), sql);
   const alerts = generateAlertsSql(config, modules);
   if (alerts) writeFileSync(join(ROOT, 'sites', slug, 'alerts.sql'), alerts);
+  const digest = generateDigestSql(config, modules);
+  if (digest) writeFileSync(join(ROOT, 'sites', slug, 'digest.sql'), digest);
 
   console.log(`✓ built dist/${slug}/  and  sites/${slug}/schema.sql`);
   if (warnings.length) console.log(`! before going public:\n  - ${warnings.join('\n  - ')}`);
