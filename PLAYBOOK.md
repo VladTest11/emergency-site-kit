@@ -205,7 +205,7 @@ published: nothing pending is visible to the public. So nothing is urgent. Clean
 ## 5. Something nobody predicted — a new kind of form
 
 **[Claude]** "Add a module for <need>: fields …; public: …; moderated: yes/no." Claude writes
-`modules/<id>.json`, and the form, public list, admin view and database rules all come from that file. Then rebuild,
+`modules/<id>.json`, and the form, public list (if any), admin view and database rules all come from that file. Then rebuild,
 paste the new `schema.sql` into the SQL Editor again (it is safe to re-run), and redeploy.
 
 Field types: `text`, `textarea`, `integer` (with `min`/`max`), `date` (with `notBefore`), `select` (`options`),

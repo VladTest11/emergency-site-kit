@@ -45,11 +45,6 @@
       "module": "housing_request",
       "view": "form",
       "style": "primary"
-    },
-    {
-      "module": "housing_offer",
-      "view": "list",
-      "style": "secondary"
     }
   ],
   "matching": {

@@ -2,7 +2,7 @@
 
 Posle eksplozije u Bariču mnoge porodice su ostale bez doma. Napravili smo jednostavnu stranicu koja povezuje one koji mogu da besplatno ustupe sobu, stan ili kuću sa porodicama kojima je smeštaj potreban.
 
-🏠 **Imate slobodan prostor?** Otvorite smestajbaric.rs i kliknite „Nudim smeštaj“. Koordinator vas zove pre nego što ponudu objavi ili bilo koga uputi kod vas.
+🏠 **Imate slobodan prostor?** Otvorite smestajbaric.rs i kliknite „Nudim smeštaj“. Koordinator vas zove da proveri ponudu, i ponovo pre nego što bilo koga uputi kod vas. Ponude se ne objavljuju.
 
 🙏 **Treba vam smeštaj?** Kliknite „Tražim smeštaj“ i ostavite telefon — javićemo vam se sa proverenom ponudom. Vaši podaci se ne objavljuju.
 

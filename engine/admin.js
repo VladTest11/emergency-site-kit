@@ -1,4 +1,4 @@
-// Coordinator view: login, review queue, publish/reject, match requests to offers, CSV export.
+// Coordinator view: login, review queue, approve (publish or mark checked)/reject, match requests to offers, CSV export.
 // Everything here is protected by the database (RLS + public.admins), not by this page — a visitor who opens
 // #/admin without an admin account simply gets no data back.
 import { h, clear, fmtDate, toCsv } from './util.js';

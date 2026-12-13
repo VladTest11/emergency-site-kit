@@ -29,8 +29,8 @@ test/               unit tests, SQL security tests (Docker), headless-Chrome end
 | `node test/e2e/smoke.mjs` | full volunteer flow in headless Chrome against the running local server |
 | `tools/deploy-gh.sh <slug> <repo>` | publish to GitHub Pages (refuses demo-mode sites) |
 
-Available modules: `housing_offer` (public, moderated), `housing_request` (private), `transport_offer`
-(public, moderated), `volunteer` (private).
+Available modules: `housing_offer` (moderated, never public: matching only
+through the coordinator), `housing_request` (private), `transport_offer` (public list, moderated), `volunteer` (private).
 
 ## Security model — enforced by the database, not the page
 
@@ -60,7 +60,7 @@ Available modules: `housing_offer` (public, moderated), `housing_request` (priva
   them; SQL is portable. Rejected: Google Forms/Sheets (no field-level privacy, manual moderation), Firebase (less
   auditable rules, harder export), Netlify Forms (no safe public read path).
 - **Modules as JSON.** The next emergency will need something we did not foresee. Adding a need means writing one
-  JSON file; the form, public list, admin view and database security are generated from it.
+  JSON file; the form, public list (if the module has one), admin view and database security are generated from it.
 - **Password login for coordinators, not magic links.** Supabase's built-in mailer only sends to project members
   and needs redirect-URL setup; a password needs neither.
 - **supabase-js vendored** (`engine/vendor/`, v2.120.0, MIT) so the site does not depend on a CDN being reachable.

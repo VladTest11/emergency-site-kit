@@ -16,8 +16,8 @@
     "en": "Thank you for helping. Accommodation through this site is always free. Nothing from your offer is published — only the coordinator sees it. The coordinator calls you to check the offer, and again before sending anyone to you."
   },
   "success": {
-    "sr": "Hvala! Ponuda je primljena. Koordinator će je pregledati i javiti vam se telefonom pre nego što je objavi ili poveže sa porodicom.",
-    "en": "Thank you! Your offer was received. A coordinator will review it and phone you before publishing it or matching it with a family."
+    "sr": "Hvala! Ponuda je primljena. Koordinator će vas pozvati telefonom da je proveri, i ponovo pre nego što bilo koga uputi kod vas.",
+    "en": "Thank you! Your offer was received. A coordinator will phone you to check it, and again before sending anyone to you."
   },
   "cardTitleField": "kind",
   "fields": [
