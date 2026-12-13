@@ -150,9 +150,19 @@ list shows no name/phone/address.)
   - Explain the rules: no keeping guests' documents, no work or favours in exchange, the coordinator stays in touch.
   - **Red flags — reject:** wants only young women / only children; asks for documents or money; offers housing in
     exchange for work; vague about the address; will not talk on the phone; the same phone appears with many offers.
-- **Requests** (people who need housing) are never public. Call them, find a suitable offer, then in the request
-  card type the offer number into **"Poveži sa ponudom br."** and click **"Poveži"**. Both rows become "Povezano" and
-  the match is logged. Give each side only the other's name and phone. The family also gets the address (or a map
+- **Requests** (people who need housing) are never public. Each waiting request card shows **"Moguće ponude"**:
+  offers that are open (checked or still unchecked) and have enough places, and that allow children, pets or
+  accessibility where the family needs it, and that do not end before the family needs them. The place and the date
+  gap are shown, not judged — the area is free text, so you decide whether "Višnjica" works for a family from Barič.
+  An offer marked **"nije provereno"** has not been phoned yet: call the host first (checklist above).
+  Call the family and the host, then click **"Poveži"** next to the offer (it asks you to confirm), or type the offer
+  number into **"Ili ručno: Poveži sa ponudom br."**. Both rows become "Povezano" and the match is logged.
+- **Two families sharing one place**: only families that ticked "Možemo da delimo smeštaj sa još jednom porodicom"
+  are paired, under "Zajedno sa još jednom porodicom". A tick means "we are open to it", not "yes": before
+  **"Poveži obe porodice"**, phone **both families and the host** and get a yes from each, for this place and these
+  people. Requests sent before the question was added (13.12.) never saw it — the box shows them as not sharing;
+  ask by phone. Both requests and the offer become "Povezano"; two matches are logged.
+- After any match: give each side only the other's name and phone. The family also gets the address (or a map
   link, see below) once the host has agreed. Nothing else is passed on.
 - An offer with spare capacity can be made available again from "Povezano" with **"Označi provereno"**.
 - Once a family is matched, you can send them the host's location as a map link by SMS or Viber, after the host has

@@ -7,6 +7,7 @@ import { validateRow, containsContact } from '../engine/validate.js';
 import { markdown, toCsv, fillPlaceholders, pluralKey } from '../engine/util.js';
 import { generateSql, loadSite } from '../tools/gen-sql.mjs';
 import { checkConfig, build } from '../tools/build.mjs';
+import { suggest } from '../engine/match.js';
 
 const offer = JSON.parse(readFileSync(new URL('../modules/housing_offer.json', import.meta.url)));
 const good = {
@@ -153,4 +154,61 @@ test('every module definition is well-formed', () => {
       if (f.public && f.type === 'textarea') assert.ok(f.noContact, `${file}:${f.name} public free text needs noContact`);
     }
   }
+});
+
+// ---- matching suggestions (engine/match.js) ----
+const RULE = JSON.parse(readFileSync(new URL('../sites/baric-2026/site.config.json', import.meta.url))).matching.suggest;
+const offerRow = (id, o = {}) => ({ id, status: 'approved', kind: 'house', capacity: 4, available_from: '2026-12-15', available_until: null,
+  children_ok: true, pets_ok: true, accessible: true, area: 'Obrenovac', ...o });
+const reqRow = (id, o = {}) => ({ id, status: 'pending', household_size: 2, children: 0, has_pets: false, needs_accessible: false,
+  share_ok: false, needed_from: '2026-12-14', ...o });
+const ids = (list) => list.map((x) => x.offer.id);
+
+test('suggest: enough room is required, exactly enough is fine', () => {
+  const offers = [offerRow(1, { capacity: 1 }), offerRow(2, { capacity: 2 }), offerRow(3, { capacity: null })];
+  assert.deepEqual(ids(suggest(RULE, reqRow(9), offers).singles), [2, 3]);
+});
+
+test('suggest: children, pets and accessibility each exclude an offer that does not allow them', () => {
+  const offers = [offerRow(1, { children_ok: false }), offerRow(2, { pets_ok: false }), offerRow(3, { accessible: false }), offerRow(4)];
+  assert.deepEqual(ids(suggest(RULE, reqRow(9, { children: 1 }), offers).singles), [2, 3, 4]);
+  assert.deepEqual(ids(suggest(RULE, reqRow(9, { has_pets: true }), offers).singles), [1, 3, 4]);
+  assert.deepEqual(ids(suggest(RULE, reqRow(9, { needs_accessible: true }), offers).singles), [1, 2, 4]);
+  assert.deepEqual(ids(suggest(RULE, reqRow(9, { children: 0 }), offers).singles), [1, 2, 3, 4], 'children: 0 needs nothing');
+});
+
+test('suggest: an offer that ends before the family needs it is excluded; ending that day is fine', () => {
+  const offers = [offerRow(1, { available_until: '2026-12-13' }), offerRow(2, { available_until: '2026-12-14' })];
+  assert.deepEqual(ids(suggest(RULE, reqRow(9), offers).singles), [2]);
+});
+
+test('suggest: rejected, closed and matched offers are skipped; unchecked ones are shown and marked', () => {
+  const offers = ['rejected', 'closed', 'matched', 'pending', 'approved'].map((status, i) => offerRow(i + 1, { status }));
+  const { singles } = suggest(RULE, reqRow(9), offers);
+  assert.deepEqual(ids(singles), [5, 4], 'checked first');
+  assert.deepEqual(singles.map((x) => x.checked), [true, false]);
+});
+
+test('suggest: order is checked first, then soonest free, then least empty room; the day gap is reported', () => {
+  const offers = [offerRow(1, { available_from: '2026-12-20' }), offerRow(2, { capacity: 6 }), offerRow(3), offerRow(4, { available_from: '2026-12-01' })];
+  const { singles } = suggest(RULE, reqRow(9), offers);
+  assert.deepEqual(ids(singles), [4, 3, 2, 1]);
+  assert.deepEqual(singles.map((x) => x.gap), [-13, 1, 1, 6]);
+});
+
+test('suggest: two families are paired only when both said they can share, and only if together they fit', () => {
+  const me = reqRow(1, { share_ok: true });
+  const others = [reqRow(2, { share_ok: true }), reqRow(3, { share_ok: false }), reqRow(4, { share_ok: true, status: 'matched' }),
+    reqRow(5, { share_ok: true, household_size: 3 }), reqRow(6, { share_ok: true, has_pets: true })];
+  const offers = [offerRow(10, { capacity: 4, pets_ok: false })];
+  const { singles, pairs } = suggest(RULE, me, offers, [me, ...others]);
+  assert.deepEqual(ids(singles), [10]);
+  assert.deepEqual(pairs.map((x) => x.partner.id), [2], 'not 3 (said no), 4 (not waiting), 5 (too big), 6 (pets not allowed)');
+  assert.deepEqual(suggest(RULE, { ...me, share_ok: false }, offers, [me, ...others]).pairs, [], 'I said no: no pairs');
+});
+
+test('build blocks a matching rule that names a field the modules do not have', () => {
+  const { config, modules } = loadSite('baric-2026');
+  const broken = { ...config, matching: { ...config.matching, suggest: { ...config.matching.suggest, requires: [['has_pets', 'pets_allowed']] } } };
+  assert.ok(checkConfig(broken, modules).problems.some((p) => p.includes('"pets_allowed" is not a field of housing_offer')));
 });

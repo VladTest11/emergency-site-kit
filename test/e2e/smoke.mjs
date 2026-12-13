@@ -149,13 +149,33 @@ try {
 
   await go('#/admin');
   await clickText('.tab', 'Tražim smeštaj');
-  await js(`document.querySelector('.match input[type=number]').value = '1';`);
   check('admin sees that the family can share', (await text()).includes('Možemo da delimo smeštaj sa još jednom porodicom'));
-  check('admin matches request to offer', await clickText('.match button', 'Poveži'));
+  check('no suggestion for a family of 4 when the only offer has 3 places', (await text()).includes('Nijedna ponuda trenutno ne ispunjava uslove'));
+
+  // a second, smaller family: the checked offer (3 places, free from 14.12) fits and is suggested
+  await go('#/form/housing_request');
+  await fill({ contact_name: 'Pera Perić', phone: '+381 64 444 5555', household_size: '2', needed_from: '2026-12-14', duration: 'days', consent: true });
+  await submit();
+  await go('#/admin');
+  await clickText('.tab', 'Tražim smeštaj');
+  const cardOf = (name) => `[...document.querySelectorAll('.card')].find((c) => c.textContent.includes(${JSON.stringify(name)}))`;
+  const sug = await js(`const li = ${cardOf('Pera Perić')}?.querySelector('.suggestion'); return li ? li.textContent : '';`);
+  check('"Moguće ponude" lists offer 1 for the family of 2, checked and in time',
+    sug.includes('Br. 1') && sug.includes('mesta: 3') && sug.includes('na vreme') && !sug.includes('nije provereno'), sug);
+  await shot('6-admin-suggestions');
+  check('the one-click "Poveži" asks for confirmation and links', await js(`
+    let asked = ''; window.confirm = (q) => { asked = q; return true; };
+    ${cardOf('Pera Perić')}.querySelector('.suggestion button').click();
+    return asked.includes('Ponuda br. 1');`));
+  await sleep(900);
+
+  // the manual number stays as a fallback
+  await js(`${cardOf('Mika Mikić')}.querySelector('.match input[type=number]').value = '1';`);
+  check('admin matches a request to an offer by number', await js(`${cardOf('Mika Mikić')}.querySelector('.manual-match').click(); return true;`));
   await sleep(900);
   await clickText('.tab', 'Povezivanja');
   t = await text();
-  check('match is logged', t.includes('housing_requests #1') && t.includes('housing_offers #1'));
+  check('both matches are logged', t.includes('housing_requests #1') && t.includes('housing_requests #2') && t.includes('housing_offers #1'), t.slice(0, 400));
   await go('#/');
   await sleep(300);
   check('a matched family is no longer counted as waiting', !(await text()).includes('trenutno traži'));

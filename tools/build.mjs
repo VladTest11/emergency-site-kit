@@ -23,6 +23,19 @@ export function checkConfig(config, modules) {
   }
   if (config.matching) {
     for (const k of ['from', 'to']) if (!config.modules.includes(config.matching[k])) problems.push(`matching.${k} is not an enabled module`);
+    const s = config.matching.suggest;
+    const from = modules.find((x) => x.id === config.matching.from);
+    const to = modules.find((x) => x.id === config.matching.to);
+    if (s && from && to) {
+      // [field, module it must exist in]: a typo here would silently drop a safety rule (e.g. pets), so it blocks the build
+      const want = [[s.size?.[0], from], [s.size?.[1], to], [s.need, from],   // required; the rest only if given
+        ...(s.from ? [[s.from, to]] : []), ...(s.until ? [[s.until, to]] : []),
+        ...(s.requires ?? []).flatMap(([a, b]) => [[a, from], [b, to]]),
+        ...(s.area ? [[s.area[0], from], [s.area[1], to]] : []), ...(s.share ? [[s.share, from]] : [])];
+      for (const [name, m] of want) {
+        if (!name || !m.fields.some((f) => f.name === name)) problems.push(`matching.suggest: "${name}" is not a field of ${m.id}`);
+      }
+    }
   }
   for (const m of modules) {
     if (m.publicCount) {

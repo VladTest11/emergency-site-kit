@@ -50,7 +50,16 @@
   "matching": {
     "from": "housing_request",
     "to": "housing_offer",
-    "refField": "offer_ref"
+    "refField": "offer_ref",
+    "suggest": {
+      "size": ["household_size", "capacity"],
+      "requires": [["children", "children_ok"], ["has_pets", "pets_ok"], ["needs_accessible", "accessible"]],
+      "need": "needed_from",
+      "from": "available_from",
+      "until": "available_until",
+      "area": ["preferred_area", "area"],
+      "share": "share_ok"
+    }
   },
   "contacts": [
     {

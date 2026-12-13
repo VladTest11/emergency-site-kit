@@ -5,6 +5,7 @@ import { h, clear, fmtDate, toCsv } from './util.js';
 import { t, L, state, applyScript } from './i18n.js';
 import { db } from './db.js';
 import { formatValue } from './list.js';
+import { suggest } from './match.js';
 
 const STATUSES = ['pending', 'approved', 'rejected', 'matched', 'closed'];
 const ui = { tab: null, status: 'pending' };
@@ -73,6 +74,9 @@ async function dashboard(ctx, session) {
 
   const module = ctx.modules[ui.tab];
   const all = await db().listAll(module);
+  // on the request tab, the suggestions need the offers too (same admin-only read as the offers tab)
+  const m = ctx.config.matching;
+  const offers = m?.suggest && m.from === module.id ? await db().listAll(ctx.modules[m.to]) : null;
   const counts = Object.fromEntries(STATUSES.map((s) => [s, all.filter((r) => r.status === s).length]));
   const statusBar = h('div', { class: 'tabs small-tabs' },
     [...STATUSES, 'all'].map((s) => h('button', {
@@ -83,7 +87,7 @@ async function dashboard(ctx, session) {
   const columns = ['id', 'created_at', 'status', ...module.fields.map((f) => f.name), 'admin_note'];
   body.append(
     h('button', { class: 'btn', onclick: () => download(module.table, all, columns) }, t('export')),
-    h('div', { class: 'cards' }, rows.map((r) => adminCard(ctx, module, r))));
+    h('div', { class: 'cards' }, rows.map((r) => adminCard(ctx, module, r, { offers, requests: all }))));
   return h('div', {}, head, tabs, statusBar, body);
 }
 
@@ -91,7 +95,7 @@ async function dashboard(ctx, session) {
 const UNLISTED_KEYS = new Set(['st_approved', 'act_approve']);
 const lbl = (module, key) => t(!module.publicList && UNLISTED_KEYS.has(key) ? `${key}_unlisted` : key);
 
-function adminCard(ctx, module, r) {
+function adminCard(ctx, module, r, { offers, requests }) {
   const msg = h('span', { class: 'small ok' });
   const set = async (patch) => {
     try { await db().update(module, r.id, patch); ctx.rerender(); } catch (e) { msg.textContent = t(`err_${e.code ?? 'network'}`); }
@@ -137,22 +141,25 @@ function adminCard(ctx, module, r) {
   const m = ctx.config.matching;
   let matchBox = '';
   if (m && m.from === module.id && r.status === 'pending') {
-    const ref = h('input', { type: 'number', min: 1, value: r[m.refField] ?? '', class: 'short' });
     const mnote = h('input', { type: 'text', maxlength: 1000, placeholder: t('match_note') });
+    const link = async (offerId, requestIds, done) => {
+      try {
+        await linkMatch(ctx, m, module, requestIds, offerId, mnote.value || null);
+        msg.textContent = done;
+        setTimeout(() => ctx.rerender(), 800);
+      } catch (e) { msg.textContent = t(`err_${e.code ?? 'network'}`); }
+    };
+    const ref = h('input', { type: 'number', min: 1, value: r[m.refField] ?? '', class: 'short' });
     matchBox = h('div', { class: 'match' },
-      h('label', {}, `${t('match_with')} `, ref), mnote,
+      offers ? suggestionBox(ctx, m, r, offers, requests, link) : '',
+      mnote,
+      h('label', {}, offers ? `${t('match_manual')} ` : '', `${t('match_with')} `, ref),
       h('button', {
-        class: 'btn primary',
-        onclick: async () => {
+        class: 'btn primary manual-match',
+        onclick: () => {
           const toId = Number(ref.value);
           if (!toId) { msg.textContent = t('match_missing'); return; }
-          try {
-            await db().addMatch({ from_table: module.table, from_id: r.id, to_table: ctx.modules[m.to].table, to_id: toId, note: mnote.value || null });
-            await db().update(module, r.id, { status: 'matched' });
-            await db().update(ctx.modules[m.to], toId, { status: 'matched' });
-            msg.textContent = t('match_done');
-            setTimeout(() => ctx.rerender(), 800);
-          } catch (e) { msg.textContent = t(`err_${e.code ?? 'network'}`); }
+          link(toId, [r.id], t('match_done'));
         },
       }, t('match_save')));
   }
@@ -170,6 +177,56 @@ function adminCard(ctx, module, r) {
       visibleActions.map(([a, s]) => h('button', { class: `btn ${a === 'approve' ? 'primary' : ''}`, onclick: () => set({ status: s }) }, lbl(module, `act_${a}`))),
       h('button', { class: 'btn danger', onclick: async () => { if (confirm(t('confirm_delete'))) { try { await db().remove(module, r.id); ctx.rerender(); } catch (e) { msg.textContent = t(`err_${e.code ?? 'network'}`); } } } }, t('act_delete')),
       msg));
+}
+
+// One match row per family, then every family and the offer are marked "matched" (an offer with room left can be
+// put back to "checked" by hand, as before).
+async function linkMatch(ctx, m, fromModule, requestIds, offerId, note) {
+  const offerModule = ctx.modules[m.to];
+  for (const id of requestIds) {
+    await db().addMatch({ from_table: fromModule.table, from_id: id, to_table: offerModule.table, to_id: offerId, note });
+    await db().update(fromModule, id, { status: 'matched' });
+  }
+  await db().update(offerModule, offerId, { status: 'matched' });
+}
+
+// "Moguće ponude": offers that pass the hard rules (engine/match.js), with the soft differences shown for a human
+// to judge — the area is free text, so it is put side by side, never compared.
+function suggestionBox(ctx, m, r, offers, requests, link) {
+  const s = m.suggest;
+  const offerModule = ctx.modules[m.to];
+  const fieldOf = (name) => offerModule.fields.find((f) => f.name === name);
+  const fmt = (name, v) => { const f = fieldOf(name); return f ? formatValue(f, v) : String(v ?? ''); };
+  const { singles, pairs } = suggest(s, r, offers, requests);
+
+  const line = (x) => {
+    const o = x.offer;
+    const bits = [
+      o.kind ? fmt('kind', o.kind) : '',
+      t('sug_places', { n: o[s.size[1]] ?? '?' }),
+      s.area ? `${o[s.area[1]] ?? ''}${r[s.area[0]] ? ` (${t('sug_wanted', { a: r[s.area[0]] })})` : ''}` : '',
+      s.from && o[s.from] ? `${t('sug_from', { d: fmt(s.from, o[s.from]) })} · ${x.gap > 0 ? t('sug_late', { n: x.gap }) : t('sug_in_time')}` : '',
+      s.until && o[s.until] ? t('sug_until', { d: fmt(s.until, o[s.until]) }) : '',
+      x.partner ? t('sug_pair', { id: x.partner.id, n: x.partner[s.size[0]] ?? '?' }) : '',
+    ].filter(Boolean);
+    const ids = x.partner ? [r.id, x.partner.id] : [r.id];
+    const ask = x.partner
+      ? t('sug_confirm_pair', { a: r.id, b: x.partner.id, offer: o.id })
+      : t('sug_confirm', { offer: o.id });
+    return h('li', { class: 'suggestion' },
+      h('strong', {}, `${t('ref')} ${o.id}`), ' ',
+      x.checked ? '' : h('span', { class: 'badge pending' }, t('sug_unchecked')), ' ',
+      bits.join(' · '), ' ',
+      h('button', {
+        class: 'btn primary',
+        onclick: () => { if (confirm(ask)) link(o.id, ids, t(x.partner ? 'match_done_pair' : 'match_done')); },
+      }, x.partner ? t('sug_link_pair') : t('match_save')));
+  };
+
+  return h('div', { class: 'suggestions' },
+    h('h4', {}, t('sug_title')),
+    singles.length ? h('ul', {}, singles.map(line)) : h('p', { class: 'small' }, t('sug_none')),
+    pairs.length ? [h('h4', {}, t('sug_pairs_title')), h('ul', {}, pairs.map(line))] : '');
 }
 
 function download(name, rows, columns) {
