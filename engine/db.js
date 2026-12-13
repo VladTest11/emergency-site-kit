@@ -57,7 +57,11 @@ async function supabaseBackend(config) {
     async listAll(module) {
       return check(await client.from(module.table).select('*').order('created_at', { ascending: false }).limit(5000));
     },
-    async update(module, id, patch) { check(await client.from(module.table).update(patch).eq('id', id)); },
+    // An update the database rules filter out returns no error, just zero rows: treat that as a failure, never as saved.
+    async update(module, id, patch) {
+      const rows = check(await client.from(module.table).update(patch).eq('id', id).select('id'));
+      if (!rows?.length) throw Object.assign(new Error('not saved'), { code: 'not_saved' });
+    },
     async remove(module, id) { check(await client.from(module.table).delete().eq('id', id)); },
     async addMatch(match) { check(await client.from('matches').insert(match)); },
     async listMatches() { return check(await client.from('matches').select('*').order('created_at', { ascending: false }).limit(5000)); },

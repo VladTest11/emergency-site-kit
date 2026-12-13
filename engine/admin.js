@@ -110,6 +110,21 @@ function adminCard(ctx, module, r) {
     : r.status === 'pending' ? [['close', 'closed']] : actions.filter(([a]) => a !== 'approve' && a !== 'reject');
 
   const note = h('textarea', { rows: 2, maxlength: 2000 }, r.admin_note ?? '');
+  const noteMsg = h('span', { class: 'small', 'aria-live': 'polite' });
+  note.addEventListener('input', () => { noteMsg.textContent = ''; });
+  // saving a note does not re-render the page (that looked like "nothing happened"): it says so next to the button
+  const saveNote = async () => {
+    noteMsg.className = 'small';
+    noteMsg.textContent = '…';
+    try {
+      await db().update(module, r.id, { admin_note: note.value || null });
+      noteMsg.className = 'small ok';
+      noteMsg.textContent = t('saved');
+    } catch (e) {
+      noteMsg.className = 'error';
+      noteMsg.textContent = t(`err_${e.code ?? 'network'}`);
+    }
+  };
   const fields = module.fields.map((f) => {
     const v = r[f.name];
     if (v === null || v === undefined || v === '' || (f.type === 'boolean' && !v)) return '';
@@ -149,7 +164,7 @@ function adminCard(ctx, module, r) {
     h('div', { class: 'small' }, `${t('received')}: ${new Date(r.created_at).toLocaleString(state.lang === 'en' ? 'en-GB' : 'sr-Latn-RS')}`),
     fields,
     h('div', { class: 'field' }, h('label', {}, t('admin_note')), note,
-      h('button', { class: 'btn', onclick: () => set({ admin_note: note.value || null }) }, t('save'))),
+      h('button', { class: 'btn', onclick: saveNote }, t('save')), ' ', noteMsg),
     matchBox,
     h('div', { class: 'actions' },
       visibleActions.map(([a, s]) => h('button', { class: `btn ${a === 'approve' ? 'primary' : ''}`, onclick: () => set({ status: s }) }, lbl(module, `act_${a}`))),

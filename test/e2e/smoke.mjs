@@ -116,6 +116,14 @@ try {
   t = await text();
   check('admin sees pending offer with private phone', t.includes('064 123 4567') && t.includes('Na čekanju (1)'));
   await shot('3-admin');
+  await js(`document.querySelector('.card textarea').value = 'Pozvan domaćin, sve u redu';`);
+  await clickText('.card button', 'Sačuvaj');
+  await sleep(300);
+  check('saving a note says "Sačuvano."', (await text()).includes('Sačuvano.'));
+  await go('#/');
+  await go('#/admin');
+  await sleep(500);
+  check('the note is still there after leaving and reopening admin', (await js(`return document.querySelector('.card textarea').value;`)) === 'Pozvan domaćin, sve u redu');
   check('admin can mark the offer checked (not "Objavi")', await clickText('.card button', 'Označi provereno'));
   await sleep(300);
   check('checked offer shows "Provereno"', (await text()).includes('Provereno (1)'));
