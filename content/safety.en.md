@@ -21,4 +21,4 @@ Most people who offer help mean it. But after every disaster some people try to 
 
 ## Report abuse
 
-If you notice a suspicious offer or behaviour, tell the coordinator ({{coordinatorContact}}). In an emergency: **police 192**.
+If someone contacts you on behalf of this site when you were not expecting it, if the place or the host differs from what was agreed, or if anyone asks you for money, documents or a favour — tell the coordinator ({{coordinatorContact}}). In an emergency: **police 192**.

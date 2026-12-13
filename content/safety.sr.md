@@ -21,4 +21,4 @@ Većina ljudi koji nude pomoć to radi iskreno. Ali posle svake katastrofe pojav
 
 ## Prijavite zloupotrebu
 
-Ako primetite sumnjivu ponudu ili ponašanje, javite koordinatoru ({{coordinatorContact}}). Za hitne situacije: **policija 192**.
+Ako vam se neko javi u ime ove stranice a niste to očekivali, ako se smeštaj ili domaćin razlikuju od dogovorenog, ili ako vam neko traži novac, dokumenta ili uslugu — javite koordinatoru ({{coordinatorContact}}). Za hitne situacije: **policija 192**.
