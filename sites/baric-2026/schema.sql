@@ -29,6 +29,52 @@ begin
 end $$;
 revoke all on function public.fb_rate_limit() from public, anon, authenticated;
 
+-- Per-visitor limit. The visitor's IP is never stored: only sha256(secret salt || IP), and only for 24 hours.
+-- The IP comes from the "cf-connecting-ip" header, which the hosting proxy sets itself (a visitor cannot fake it).
+-- No header (e.g. a call from the SQL Editor) → this limit is skipped and only the per-table limit applies.
+create table if not exists public.fb_settings (key text primary key, value text not null);
+alter table public.fb_settings enable row level security;
+revoke all on public.fb_settings from anon, authenticated;
+insert into public.fb_settings (key, value) values ('ip_salt', gen_random_uuid()::text || gen_random_uuid()::text)
+  on conflict (key) do nothing;
+
+create table if not exists public.fb_ip_hits (
+  ip_hash text not null,
+  tbl text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists fb_ip_hits_hash_time on public.fb_ip_hits (ip_hash, created_at);
+alter table public.fb_ip_hits enable row level security;
+revoke all on public.fb_ip_hits from anon, authenticated;
+
+-- tg_argv: 0 = max per 10 minutes, 1 = max per 24 hours (counted across all forms)
+create or replace function public.fb_ip_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  ip text := nullif(trim(coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json ->> 'cf-connecting-ip'), '');
+  h text;
+  n10 integer;
+  nday integer;
+begin
+  if ip is null or public.is_admin() then return new; end if;
+  -- One IPv6 connection gets a whole /64 block (2^64 addresses), so a bot could use a fresh address per submission:
+  -- count the /64 as one visitor. IPv4 stays as is. Anything unparsable is hashed as plain text.
+  begin
+    if family(ip::inet) = 6 then ip := host(network(set_masklen(ip::inet, 64))) || '/64'; end if;
+  exception when others then null;
+  end;
+  select encode(sha256(convert_to(s.value || ip, 'UTF8')), 'hex') into h from public.fb_settings s where s.key = 'ip_salt';
+  delete from public.fb_ip_hits where created_at < now() - interval '24 hours';
+  select count(*) filter (where created_at > now() - interval '10 minutes'), count(*) into n10, nday
+    from public.fb_ip_hits where ip_hash = h;
+  if n10 >= tg_argv[0]::integer or nday >= tg_argv[1]::integer then
+    raise exception 'rate_limited_ip' using errcode = 'P0001', hint = 'Too many submissions from this address, try again later.';
+  end if;
+  insert into public.fb_ip_hits (ip_hash, tbl) values (h, tg_table_name);
+  return new;
+end $$;
+revoke all on function public.fb_ip_limit() from public, anon, authenticated;
+
 
 -- ───────────── module: housing_offer ─────────────
 create table if not exists public.housing_offers (
@@ -122,6 +168,8 @@ drop policy if exists fb_admin on public.housing_offers;
 create policy fb_admin on public.housing_offers for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop trigger if exists fb_rate_limit on public.housing_offers;
 create trigger fb_rate_limit before insert on public.housing_offers for each row execute function public.fb_rate_limit(20);
+drop trigger if exists fb_ip_limit on public.housing_offers;
+create trigger fb_ip_limit before insert on public.housing_offers for each row execute function public.fb_ip_limit(5, 20);
 drop view if exists public.housing_offers_public;
 create view public.housing_offers_public with (security_barrier = true) as
   select id, created_at, area, kind, capacity, available_from, available_until, children_ok, pets_ok, accessible, transport_help, description
@@ -208,6 +256,8 @@ drop policy if exists fb_admin on public.housing_requests;
 create policy fb_admin on public.housing_requests for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop trigger if exists fb_rate_limit on public.housing_requests;
 create trigger fb_rate_limit before insert on public.housing_requests for each row execute function public.fb_rate_limit(20);
+drop trigger if exists fb_ip_limit on public.housing_requests;
+create trigger fb_ip_limit before insert on public.housing_requests for each row execute function public.fb_ip_limit(5, 20);
 
 -- ───────────── matches (admin-only log of who was placed where) ─────────────
 create table if not exists public.matches (
@@ -238,6 +288,31 @@ begin
   delete from public.matches where created_at < now() - make_interval(days => older_than_days);
 end $$;
 revoke all on function public.fb_purge(integer) from public, anon, authenticated;
+
+-- ───────────── flood cleanup ─────────────
+-- Counts (and with really => true deletes) PENDING rows created in a time window, in every form table.
+-- Approved, matched and closed rows are never touched. Callable only from the Supabase SQL Editor:
+--   select * from public.fb_flood_cleanup('2026-12-14 10:00 Europe/Belgrade', '2026-12-14 11:00 Europe/Belgrade');
+--   select * from public.fb_flood_cleanup('2026-12-14 10:00 Europe/Belgrade', '2026-12-14 11:00 Europe/Belgrade', really => true);
+create or replace function public.fb_flood_cleanup(since timestamptz, until timestamptz, really boolean default false)
+returns table (form_table text, pending_rows bigint)
+language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  foreach t in array array['housing_offers', 'housing_requests'] loop
+    form_table := t;
+    if really then
+      execute format('with d as (delete from public.%I where status = ''pending'' and created_at >= $1 and created_at < $2 returning 1) select count(*) from d', t)
+        into pending_rows using since, until;
+    else
+      execute format('select count(*) from public.%I where status = ''pending'' and created_at >= $1 and created_at < $2', t)
+        into pending_rows using since, until;
+    end if;
+    return next;
+  end loop;
+end $$;
+revoke all on function public.fb_flood_cleanup(timestamptz, timestamptz, boolean) from public, anon, authenticated;
+drop function if exists public.fb_debug_headers();
 
 -- ───────────── LAST STEP: make yourself an admin (replace the e-mail, remove the two dashes, run) ─────────────
 -- insert into public.admins (email) values ('your-email@example.com') on conflict do nothing;

@@ -20,6 +20,7 @@ Your consent, given by ticking the box on the form. You can withdraw it at any t
 - When an offer and a request are matched, the coordinator gives host and guest only the name and phone needed to arrange the stay.
 - The Red Cross or the municipality — only to organise accommodation and only if needed.
 - Technical processor: Supabase (database hosted in Frankfurt, EU). The web host logs standard technical data (e.g. IP address).
+- Abuse protection: when you submit a form, the database does not store your IP address, only a one-way fingerprint of it (a salted hash), to stop mass fake submissions. The fingerprint is deleted automatically after 24 hours.
 - Data is never sold or used for other purposes.
 
 ## How long

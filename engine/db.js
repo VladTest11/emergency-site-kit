@@ -25,6 +25,7 @@ class DbError extends Error {
 
 function mapError(error) {
   const msg = `${error?.message ?? ''} ${error?.hint ?? ''}`;
+  if (msg.includes('rate_limited_ip')) return new DbError('rate_limited_ip', msg);
   if (msg.includes('rate_limited')) return new DbError('rate_limited', msg);
   if (error?.code === '23514' || error?.code === '23502' || error?.code === '42501') return new DbError('server', msg);
   return new DbError('network', msg);

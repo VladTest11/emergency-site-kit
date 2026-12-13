@@ -19,6 +19,8 @@ psql < "$DIR/sites/$SLUG/schema.sql"
 psql < "$DIR/sites/$SLUG/schema.sql"
 echo "PASS schema applies twice without error"
 psql < "$DIR/test/sql/rls-test.sql"
+psql -c "truncate public.housing_offers, public.housing_requests restart identity" >/dev/null
+psql < "$DIR/test/sql/abuse-test.sql"
 if [ -f "$DIR/sites/$SLUG/alerts.sql" ]; then
   psql -c "truncate public.housing_offers, public.housing_requests restart identity" >/dev/null 2>&1 || true
   psql < "$DIR/test/sql/alerts-test.sql"
@@ -27,4 +29,5 @@ if [ -f "$DIR/sites/$SLUG/alerts.sql" ]; then
   grep -v 'create extension if not exists pg_net' "$DIR/sites/$SLUG/alerts.sql" | psql
   echo "PASS alerts.sql applies twice without error"
   psql < "$DIR/test/sql/alerts-check.sql"
+  psql < "$DIR/test/sql/alerts-throttle.sql"
 fi

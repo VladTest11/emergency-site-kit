@@ -20,6 +20,7 @@ Vaš pristanak, koji dajete označavanjem polja na formularu. Pristanak možete 
 - Kada se ponuda i zahtev povežu, koordinator domaćinu i gostu daje samo ime i telefon potrebne za dogovor.
 - Crvenom krstu ili opštini — samo radi organizovanja smeštaja i samo ako je potrebno.
 - Tehnički obrađivač: Supabase (baza podataka na serveru u Frankfurtu, EU). Hosting stranice beleži standardne tehničke podatke (npr. IP adresu).
+- Zaštita od zloupotrebe: kada pošaljete prijavu, baza ne čuva vašu IP adresu, nego samo njen jednosmerni otisak (hash sa tajnim dodatkom), da bi se sprečilo masovno slanje lažnih prijava. Otisak se automatski briše posle 24 sata.
 - Podaci se ne prodaju i ne koriste u druge svrhe.
 
 ## Koliko dugo

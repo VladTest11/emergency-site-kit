@@ -18,6 +18,7 @@
   "retentionUntil": "2000-12-31",
   "controller": "",
   "maxPerMinute": 20,
+  "rateLimit": { "perIp10min": 5, "perIpDay": 20, "ipHeader": "cf-connecting-ip" },
   "supabase": {
     "url": "",
     "key": ""

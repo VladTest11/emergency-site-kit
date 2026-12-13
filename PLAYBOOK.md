@@ -136,6 +136,28 @@ public list shows no name/phone/address, then delete the test entry.
 - **"Preuzmi CSV"** gives a spreadsheet you can hand to the Red Cross or municipality.
 - If someone reports abuse: set the offer to **"Odbij"**, write why in "Interna beleška", and if it is a crime, call 192.
 
+### Spam flood (an e-mail "Neuobičajena aktivnost" arrived, or the admin queue is full of junk)
+
+The built-in protections: each address may send 5 submissions per 10 minutes and 20 per day, each form takes at most 20
+per minute in total, and after 10 alerts in an hour the e-mails pause for the rest of that hour. Spam is never
+published: pending rows are invisible until you click "Objavi". So nothing is urgent. Clean up like this:
+
+1. In the admin page, note when the junk **started** and **stopped**. Use the time shown on the cards.
+2. Supabase → **SQL Editor** → **New query**. Paste this, put in your times, and click **Run**. It only **counts**
+   and deletes nothing:
+   ```sql
+   select * from public.fb_flood_cleanup('2026-12-14 10:00 Europe/Belgrade', '2026-12-14 11:00 Europe/Belgrade');
+   ```
+3. **Check the counts.** If they look right, run the same line again with `, really => true` added before the
+   closing bracket:
+   ```sql
+   select * from public.fb_flood_cleanup('2026-12-14 10:00 Europe/Belgrade', '2026-12-14 11:00 Europe/Belgrade', really => true);
+   ```
+   Only **pending** rows in that window are deleted. Anything already published, matched or closed is never touched.
+   A real person who submitted during the flood is deleted too, so tighten the window if you can.
+4. If it keeps happening, tell the developer: the next defence is a CAPTCHA (it was left out on purpose, because it
+   puts off older and stressed users).
+
 ## 5. Something nobody predicted — a new kind of form
 
 **[Claude]** "Add a module for <need>: fields …; public: …; moderated: yes/no." Claude writes

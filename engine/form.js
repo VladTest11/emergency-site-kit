@@ -85,6 +85,15 @@ export function renderForm(module, ctx, prefill = {}) {
       window.scrollTo(0, 0);
     } catch (e) {
       summary.textContent = t(`err_${e.code ?? 'network'}`);
+      // someone blocked by the per-address limit (e.g. a volunteer entering many families) needs a way to the coordinator
+      const co = ctx.config?.coordinator ?? {};
+      if (e.code === 'rate_limited_ip' && (co.email || co.phone)) {
+        summary.append(' ', t('coordinator_title'), ': ');
+        if (co.phone) summary.append(h('a', { href: `tel:${co.phone.replace(/[^\d+]/g, '')}`, 'data-latin': true }, co.phone));
+        if (co.phone && co.email) summary.append(' · ');
+        if (co.email) summary.append(h('a', { href: `mailto:${co.email}`, 'data-latin': true }, co.email));
+      }
+      applyScript(summary);
       console.error(e);
       button.disabled = false; button.textContent = t('submit');
     }

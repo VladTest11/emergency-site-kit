@@ -65,7 +65,7 @@ export function build(slug) {
   // custom domain (e.g. "smestajbaric.com"): GitHub Pages reads it from a CNAME file at the site root
   if (config.domain) writeFileSync(join(out, 'CNAME'), `${config.domain}\n`);
 
-  const sql = generateSql(modules, { maxPerMinute: config.maxPerMinute ?? 20, siteSlug: slug });
+  const sql = generateSql(modules, { maxPerMinute: config.maxPerMinute ?? 20, siteSlug: slug, rateLimit: config.rateLimit });
   writeFileSync(join(ROOT, 'sites', slug, 'schema.sql'), sql);
   const alerts = generateAlertsSql(config, modules);
   if (alerts) writeFileSync(join(ROOT, 'sites', slug, 'alerts.sql'), alerts);

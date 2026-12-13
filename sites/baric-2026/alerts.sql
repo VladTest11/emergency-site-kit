@@ -4,6 +4,16 @@
 set client_min_messages = warning;
 create extension if not exists pg_net with schema extensions;
 
+-- Alert throttle: at most 10 alerts an hour. The next one is a single "unusual activity" warning, then
+-- silence until the hour passes. A bot flood therefore cannot use up the daily e-mail quota (Resend free tier:
+-- 100/day) and leave the coordinator blind to real submissions for the rest of the day.
+create table if not exists public.fb_alert_log (
+  sent_at timestamptz not null default now(),
+  kind text not null
+);
+alter table public.fb_alert_log enable row level security;
+revoke all on public.fb_alert_log from anon, authenticated;
+
 create or replace function public.fb_notify() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -11,9 +21,32 @@ declare
   row_json jsonb := to_jsonb(new);
   lines text := '';
   i integer := 3;
+  sent integer;
 begin
   select decrypted_secret into k from vault.decrypted_secrets where name = 'resend_api_key' limit 1;
   if k is null then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('fb_notify'));  -- two simultaneous inserts must not both send the warning
+  delete from public.fb_alert_log where sent_at < now() - interval '1 hour';
+  select count(*) into sent from public.fb_alert_log;
+  if sent > 10 then return new; end if;
+  if sent = 10 then
+    perform net.http_post(
+      url := 'https://api.resend.com/emails',
+      headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
+      body := jsonb_build_object(
+        'from', 'Smestaj Baric <onboarding@resend.dev>',
+        'to', jsonb_build_array(tg_argv[1]),
+        'subject', 'Neuobičajena aktivnost: više od 10 prijava za sat vremena',
+        'text', 'Stiglo je više od 10 novih prijava u poslednjih sat vremena. To može biti napad botova.
+
+Dalja obaveštenja su pauzirana dok ne prođe sat vremena. Prijave se i dalje primaju i čekaju u adminu.
+
+Proverite: ' || tg_argv[2]
+      )
+    );
+    insert into public.fb_alert_log (kind) values ('warning');
+    return new;
+  end if;
   -- tg_argv: 0 subject, 1 recipient, 2 admin url, then pairs (label, column)
   while i + 1 < tg_nargs loop
     if coalesce(row_json ->> tg_argv[i + 1], '') <> '' then
@@ -31,6 +64,7 @@ begin
       'text', tg_argv[0] || ' br. ' || new.id || E'\n\n' || lines || E'\nPregled: ' || tg_argv[2]
     )
   );
+  insert into public.fb_alert_log (kind) values ('alert');
   return new;
 exception when others then
   return new; -- an e-mail problem must never block a submission

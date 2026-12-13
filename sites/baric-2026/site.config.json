@@ -19,6 +19,7 @@
   "retentionUntil": "2027-06-30",
   "controller": "Vladimir Marković",
   "maxPerMinute": 20,
+  "rateLimit": { "perIp10min": 5, "perIpDay": 20, "ipHeader": "cf-connecting-ip" },
   "supabase": {
     "url": "https://rzrnidqwrhcvukezhlbd.supabase.co",
     "key": "sb_publishable_Q9wE4IN0LiyoWBpDOHx6_g_TU50XBXG"
@@ -34,6 +35,7 @@
   "alerts": {
     "email": "smestaj.baric@gmail.com",
     "fromName": "Smestaj Baric",
+    "maxPerHour": 10,
     "subjects": {
       "housing_offer": "Nova ponuda smeštaja",
       "housing_request": "Novi zahtev za smeštaj"

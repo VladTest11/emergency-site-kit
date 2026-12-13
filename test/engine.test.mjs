@@ -83,6 +83,7 @@ test('gen-sql refuses a public phone field and unsafe identifiers', () => {
   const bad = { ...offer, fields: [...offer.fields, { name: 'p2', type: 'phone', public: true, label: { sr: 'x' } }] };
   assert.throws(() => generateSql([bad]), /never be public/);
   assert.throws(() => generateSql([{ ...offer, table: 'x; drop table y' }]), /Unsafe SQL identifier/);
+  assert.throws(() => generateSql([offer], { rateLimit: { ipHeader: "x'); drop table y; --" } }), /not a plain header name/);
 });
 
 test('every site config in sites/ builds without blocking problems', () => {
