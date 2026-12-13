@@ -225,8 +225,8 @@
       "public": false,
       "max": 1000,
       "label": {
-        "sr": "Napomena za koordinatora (nije javno)",
-        "en": "Note for the coordinator (not public)"
+        "sr": "Napomena za koordinatora",
+        "en": "Note for the coordinator"
       },
       "help": {
         "sr": "Npr. ako za duži boravak ne možete sami da pokrijete troškove (struja, grejanje) — koordinator će potražiti rešenje.",

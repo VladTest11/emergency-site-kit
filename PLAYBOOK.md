@@ -152,7 +152,8 @@ list shows no name/phone/address.)
     exchange for work; vague about the address; will not talk on the phone; the same phone appears with many offers.
 - **Requests** (people who need housing) are never public. Call them, find a suitable offer, then in the request
   card type the offer number into **"Poveži sa ponudom br."** and click **"Poveži"**. Both rows become "Povezano" and
-  the match is logged. Give each side only the other's name and phone.
+  the match is logged. Give each side only the other's name and phone. The family also gets the address (or a map
+  link, see below) once the host has agreed. Nothing else is passed on.
 - An offer with spare capacity can be made available again from "Povezano" with **"Označi provereno"**.
 - Once a family is matched, you can send them the host's location as a map link by SMS or Viber, after the host has
   agreed. The site has no feature for this on purpose.
