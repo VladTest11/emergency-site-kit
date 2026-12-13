@@ -135,6 +135,9 @@ try {
 
   await go('#/form/housing_request');
   check('request form has no "offer number" field', (await js(`return document.querySelector('[name=offer_ref]') === null;`)));
+  check('request form has the "share with another family" checkbox and its explanation',
+    (await js(`return !!document.querySelector('[name=share_ok]');`)) && (await text()).includes('Možemo da delimo smeštaj sa još jednom porodicom') && (await text()).includes('pitamo i vas i drugu porodicu'));
+  await js(`document.querySelector('[name=share_ok]').checked = true;`);
   await fill({ contact_name: 'Mika Mikić', phone: '+381 65 222 3333', household_size: '4', needed_from: '2026-12-14', duration: 'month', consent: true });
   await submit();
   check('request is accepted', (await text()).includes('Primili smo vaš zahtev'));
@@ -147,6 +150,7 @@ try {
   await go('#/admin');
   await clickText('.tab', 'Tražim smeštaj');
   await js(`document.querySelector('.match input[type=number]').value = '1';`);
+  check('admin sees that the family can share', (await text()).includes('Možemo da delimo smeštaj sa još jednom porodicom'));
   check('admin matches request to offer', await clickText('.match button', 'Poveži'));
   await sleep(900);
   await clickText('.tab', 'Povezivanja');

@@ -12,8 +12,8 @@ insert into public.housing_offers (consent, area, kind, capacity, available_from
 values (true, 'Obrenovac, Zvečka', 'room', 3, '2026-12-14', 'Pera Perić', '064 123 4567', 'Ulica 1', 'Topla soba, kupatilo.');
 \echo PASS anon can submit a valid offer
 
-insert into public.housing_requests (consent, contact_name, phone, household_size, needed_from, duration, offer_ref)
-values (true, 'Mika Mikić', '+381 65 222 3333', 4, '2026-12-14', 'month', 1);
+insert into public.housing_requests (consent, contact_name, phone, household_size, needed_from, duration, offer_ref, share_ok)
+values (true, 'Mika Mikić', '+381 65 222 3333', 4, '2026-12-14', 'month', 1, true);
 \echo PASS anon can submit a request
 
 do $$ begin

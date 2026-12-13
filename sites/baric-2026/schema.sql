@@ -188,6 +188,7 @@ alter table public.housing_requests add column if not exists household_size inte
 alter table public.housing_requests add column if not exists children integer;
 alter table public.housing_requests add column if not exists needs_accessible boolean not null default false;
 alter table public.housing_requests add column if not exists has_pets boolean not null default false;
+alter table public.housing_requests add column if not exists share_ok boolean not null default false;
 alter table public.housing_requests add column if not exists preferred_area text;
 alter table public.housing_requests add column if not exists needed_from date;
 alter table public.housing_requests add column if not exists duration text;
@@ -243,7 +244,7 @@ do $$ declare r record; begin
 end $$;
 alter table public.housing_requests enable row level security;
 revoke all on public.housing_requests from anon, authenticated;
-grant insert (consent, hp, contact_name, phone, household_size, children, needs_accessible, has_pets, preferred_area, needed_from, duration, offer_ref, notes) on public.housing_requests to anon, authenticated;
+grant insert (consent, hp, contact_name, phone, household_size, children, needs_accessible, has_pets, share_ok, preferred_area, needed_from, duration, offer_ref, notes) on public.housing_requests to anon, authenticated;
 grant select, update, delete on public.housing_requests to authenticated;
 drop policy if exists fb_submit on public.housing_requests;
 create policy fb_submit on public.housing_requests for insert to anon, authenticated with check (status = 'pending' and admin_note is null);

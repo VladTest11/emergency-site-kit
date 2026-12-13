@@ -38,6 +38,7 @@ export function renderForm(module, ctx, prefill = {}) {
     if (f.type === 'boolean') {
       return h('div', { class: 'field field-check' },
         h('label', {}, h('input', { type: 'checkbox', name: f.name, id: `f_${f.name}`, checked: prefill[f.name] === true }), ' ', L(f.label)),
+        f.help ? h('div', { class: 'help' }, L(f.help)) : '',
         errorEls[f.name]);
     }
     const el = input(f, prefill[f.name]);
