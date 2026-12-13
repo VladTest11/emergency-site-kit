@@ -4,8 +4,9 @@
 //
 // Usage:  node tools/build.mjs <site-slug>
 
-import { cpSync, mkdirSync, rmSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname, relative } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadSite, generateSql, generateAlertsSql, generateDigestSql } from './gen-sql.mjs';
 
@@ -54,7 +55,6 @@ export function build(slug) {
   mkdirSync(join(out, 'content'), { recursive: true });
 
   cpSync(join(ROOT, 'engine'), out, { recursive: true });
-  writeFileSync(join(out, 'config.json'), JSON.stringify(config, null, 2));
   for (const m of modules) writeFileSync(join(out, 'modules', `${m.id}.json`), JSON.stringify(m, null, 2));
 
   // shared content first, then the site's own content overrides files with the same name
@@ -65,6 +65,12 @@ export function build(slug) {
   for (const p of config.pages) {
     if (!existsSync(join(out, 'content', `${p}.sr.md`))) console.error(`! page "${p}" has no content/${p}.sr.md`);
   }
+
+  // build id: changes whenever any served file or the config changes. config.json carries it, boot.js reads it, and
+  // every engine import gets "?v=<build>" so a browser can never pair cached old JS with the fresh JSON.
+  const buildId = hashTree(out, JSON.stringify(config));
+  writeFileSync(join(out, 'config.json'), JSON.stringify({ ...config, build: buildId }, null, 2));
+  stampImports(out, buildId);
 
   // custom domain (e.g. "smestajbaric.com"): GitHub Pages reads it from a CNAME file at the site root
   if (config.domain) writeFileSync(join(out, 'CNAME'), `${config.domain}\n`);
@@ -79,6 +85,30 @@ export function build(slug) {
   console.log(`✓ built dist/${slug}/  and  sites/${slug}/schema.sql`);
   if (warnings.length) console.log(`! before going public:\n  - ${warnings.join('\n  - ')}`);
   return out;
+}
+
+function filesUnder(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => join(e.parentPath ?? e.path, e.name))
+    .sort();
+}
+
+function hashTree(dir, extra) {
+  const hash = createHash('sha256').update(extra);
+  for (const f of filesUnder(dir)) hash.update(relative(dir, f)).update('\0').update(readFileSync(f)).update('\0');
+  return hash.digest('hex').slice(0, 10);
+}
+
+// Every relative import in the engine gets the same "?v=<build>": two different URLs for one module would make the
+// browser load it twice (two separate copies of its state, e.g. two database clients).
+export const IMPORT_RE = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"?]+\.js)\2/g;
+function stampImports(dir, buildId) {
+  for (const f of readdirSync(dir)) {   // top level only: vendor/ is loaded by a plain <script> and never changes
+    if (!f.endsWith('.js')) continue;
+    const p = join(dir, f);
+    writeFileSync(p, readFileSync(p, 'utf8').replace(IMPORT_RE, `$1$2$3?v=${buildId}$2`));
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

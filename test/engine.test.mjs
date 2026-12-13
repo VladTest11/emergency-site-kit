@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { toCyrillic } from '../engine/translit.js';
 import { validateRow, containsContact } from '../engine/validate.js';
 import { markdown, toCsv, fillPlaceholders, pluralKey } from '../engine/util.js';
 import { generateSql, loadSite } from '../tools/gen-sql.mjs';
-import { checkConfig } from '../tools/build.mjs';
+import { checkConfig, build } from '../tools/build.mjs';
 
 const offer = JSON.parse(readFileSync(new URL('../modules/housing_offer.json', import.meta.url)));
 const good = {
@@ -113,6 +114,29 @@ test('every site config in sites/ builds without blocking problems', () => {
     const { config, modules } = loadSite(slug);
     assert.deepEqual(checkConfig(config, modules).problems, [], slug);
   }
+});
+
+test('a build stamps one build id on config.json and on every engine import, and index.html loads boot.js', () => {
+  const out = build('baric-2026');
+  const config = JSON.parse(readFileSync(join(out, 'config.json'), 'utf8'));
+  assert.match(config.build, /^[0-9a-f]{10}$/);
+  const index = readFileSync(join(out, 'index.html'), 'utf8');
+  assert.match(index, /<script type="module" src="boot\.js"><\/script>/);
+  assert.doesNotMatch(index, /app\.js|styles\.css/, 'index.html must not load app.js or styles.css unversioned');
+  let stamped = 0;
+  for (const f of readdirSync(out).filter((x) => x.endsWith('.js') && x !== 'boot.js')) {
+    const src = readFileSync(join(out, f), 'utf8');
+    // any relative specifier at all, stamped or not — each one must carry exactly this build's id
+    for (const [, spec] of src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      assert.ok(spec.endsWith(`.js?v=${config.build}`), `${f}: ${spec}`);
+      stamped++;
+    }
+  }
+  const engine = new URL('../engine/', import.meta.url);
+  const inSource = readdirSync(engine).filter((x) => x.endsWith('.js'))
+    .reduce((n, f) => n + [...readFileSync(new URL(f, engine), 'utf8').matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]\.{1,2}\//g)].length, 0);
+  assert.equal(stamped, inSource, 'every relative import in engine/ was found and stamped');
+  assert.equal(build('baric-2026') && JSON.parse(readFileSync(join(out, 'config.json'), 'utf8')).build, config.build, 'same input, same build id');
 });
 
 test('every module definition is well-formed', () => {
