@@ -171,12 +171,6 @@ create trigger fb_rate_limit before insert on public.housing_offers for each row
 drop trigger if exists fb_ip_limit on public.housing_offers;
 create trigger fb_ip_limit before insert on public.housing_offers for each row execute function public.fb_ip_limit(5, 20);
 drop view if exists public.housing_offers_public;
-create view public.housing_offers_public with (security_barrier = true) as
-  select id, created_at, area, kind, capacity, available_from, available_until, children_ok, pets_ok, accessible, transport_help, description
-  from public.housing_offers
-  where status = 'approved';
-revoke all on public.housing_offers_public from anon, authenticated;
-grant select on public.housing_offers_public to anon, authenticated;
 
 -- ───────────── module: housing_request ─────────────
 create table if not exists public.housing_requests (
@@ -258,6 +252,7 @@ drop trigger if exists fb_rate_limit on public.housing_requests;
 create trigger fb_rate_limit before insert on public.housing_requests for each row execute function public.fb_rate_limit(20);
 drop trigger if exists fb_ip_limit on public.housing_requests;
 create trigger fb_ip_limit before insert on public.housing_requests for each row execute function public.fb_ip_limit(5, 20);
+drop view if exists public.housing_requests_public;
 
 -- ───────────── matches (admin-only log of who was placed where) ─────────────
 create table if not exists public.matches (

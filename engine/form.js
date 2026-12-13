@@ -30,7 +30,10 @@ function input(f, value) {
 
 export function renderForm(module, ctx, prefill = {}) {
   const errorEls = {};
-  const fieldRows = module.fields.map((f) => {
+  // "Number of an offer you are interested in" only makes sense when offers are listed publicly
+  const m = ctx.config.matching;
+  const hideRef = m && m.from === module.id && !ctx.modules[m.to]?.publicList;
+  const fieldRows = module.fields.filter((f) => !(hideRef && f.name === m.refField)).map((f) => {
     errorEls[f.name] = h('div', { class: 'error', 'aria-live': 'polite' });
     if (f.type === 'boolean') {
       return h('div', { class: 'field field-check' },

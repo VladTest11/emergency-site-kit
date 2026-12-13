@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // End-to-end smoke test in headless Chrome (no npm dependencies: raw DevTools protocol over Node's WebSocket).
 // Runs against a site served in DEMO mode (no Supabase configured) — exercises the full volunteer flow:
-// offer → hidden until approved → admin approves → public card without contacts → request with offer ref → match.
+// offer → no public list anywhere → admin marks it checked → request (no offer-number field) → admin matches by number.
 //
 // Usage: tools/serve.sh baric-2026   (in another terminal)   then   node test/e2e/smoke.mjs [url] [screenshot-dir]
 
@@ -86,7 +86,7 @@ try {
   let t = await text();
   check('home renders title', t.includes('Smeštaj za Barič'));
   check('demo banner shown without database', t.includes('DEMO REŽIM'));
-  check('home has three actions', (await js(`return document.querySelectorAll('.actions-home a').length;`)) === 3);
+  check('home has two actions (offer, request) and no offers list', (await js(`return document.querySelectorAll('.actions-home a').length;`)) === 2);
   check('official info line is on the home page', t.includes('064/127-66-00'));
   await shot('1-home');
 
@@ -96,7 +96,7 @@ try {
   await fill(offer);
   await submit();
   t = await text();
-  check('phone number in public description is blocked', t.includes('uklonite telefon'));
+  check('phone number in the description is blocked', t.includes('ne upisujte telefon'));
   await shot('2-form-error');
   await fill({ description: 'Topla soba sa kupatilom, prizemlje.' });
   await submit();
@@ -105,7 +105,9 @@ try {
 
   await go('#/list/housing_offer');
   t = await text();
-  check('pending offer is NOT public', t.includes('Trenutno nema objavljenih ponuda'));
+  check('offers have no public list page', !t.includes('Topla soba') && !t.includes('Ponude smeštaja'));
+  await go('#/');
+  check('home has no link to an offers list', !(await text()).includes('Ponude smeštaja'));
 
   await go('#/admin');
   await fill({}); // no-op, page settles
@@ -114,30 +116,28 @@ try {
   t = await text();
   check('admin sees pending offer with private phone', t.includes('064 123 4567') && t.includes('Na čekanju (1)'));
   await shot('3-admin');
-  check('admin can publish', await clickText('.card button', 'Objavi'));
+  check('admin can mark the offer checked (not "Objavi")', await clickText('.card button', 'Označi provereno'));
+  await sleep(300);
+  check('checked offer shows "Provereno"', (await text()).includes('Provereno (1)'));
 
   await go('#/list/housing_offer');
   t = await text();
-  check('approved offer is public', t.includes('Obrenovac, Zvečka') && t.includes('Soba · 3 osobe') && !t.includes('Slobodno do'));
-  check('public card hides name, phone and address', !t.includes('Pera') && !t.includes('064 123') && !t.includes('Ulica 1'));
-  await shot('4-list');
+  check('checked offer is still not public', !t.includes('Obrenovac, Zvečka') && !t.includes('Topla soba'));
 
-  check('"I want this place" goes to request form', await clickText('.card a', 'Želim ovaj smeštaj'));
-  check('offer ref prefilled', (await js(`return document.querySelector('[name=offer_ref]').value;`)) === '1');
+  await go('#/form/housing_request');
+  check('request form has no "offer number" field', (await js(`return document.querySelector('[name=offer_ref]') === null;`)));
   await fill({ contact_name: 'Mika Mikić', phone: '+381 65 222 3333', household_size: '4', needed_from: '2026-12-14', duration: 'month', consent: true });
   await submit();
   check('request is accepted', (await text()).includes('Primili smo vaš zahtev'));
 
   await go('#/admin');
   await clickText('.tab', 'Tražim smeštaj');
+  await js(`document.querySelector('.match input[type=number]').value = '1';`);
   check('admin matches request to offer', await clickText('.match button', 'Poveži'));
   await sleep(900);
   await clickText('.tab', 'Povezivanja');
   t = await text();
   check('match is logged', t.includes('housing_requests #1') && t.includes('housing_offers #1'));
-
-  await go('#/list/housing_offer');
-  check('matched offer leaves the public list', (await text()).includes('Trenutno nema objavljenih ponuda'));
 
   await go('#/');
   await clickText('.langs button', 'Ћирилица');

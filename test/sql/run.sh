@@ -16,6 +16,9 @@ sleep 1
 psql() { docker exec -i "$NAME" psql -q -v ON_ERROR_STOP=1 -U postgres "$@"; }
 psql < "$DIR/test/sql/supabase-stubs.sql"
 psql < "$DIR/sites/$SLUG/schema.sql"
+# Like the live database before the list was turned off: a public offers view left over from an older schema.
+# Re-applying the schema must remove it (rls-test.sql checks that it is gone).
+psql -c "create or replace view public.housing_offers_public as select id from public.housing_offers; grant select on public.housing_offers_public to anon;" >/dev/null
 psql < "$DIR/sites/$SLUG/schema.sql"
 echo "PASS schema applies twice without error"
 psql < "$DIR/test/sql/rls-test.sql"

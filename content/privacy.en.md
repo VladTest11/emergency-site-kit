@@ -8,7 +8,7 @@ Controller: {{controller}}. Contact: {{coordinatorContact}}.
 
 ## What data and why
 
-- **Accommodation offers:** name, phone, e-mail (optional), address and a description of the place. Purpose: so a coordinator can check the offer and match it with a family in need. **Publicly** shown are only the area, type, capacity, dates and description — never the name, phone, e-mail or address.
+- **Accommodation offers:** name, phone, e-mail (optional), address and a description of the place. Purpose: so a coordinator can check the offer and match it with a family in need. **Nothing is published.**
 - **Accommodation requests:** name, phone, household size and the needs you describe. Purpose: finding accommodation. **Nothing is published.** Enter health or disability information only if it matters for choosing a place.
 
 ## Legal basis

@@ -71,8 +71,15 @@ test('placeholders fill known keys and leave unknown ones visible', () => {
   assert.equal(fillPlaceholders('{{a}} {{b}}', { a: '1' }), '1 {{b}}');
 });
 
-test('generated SQL never exposes private fields in the public view', () => {
+test('housing offers have no public list, and the SQL removes a leftover public view', () => {
+  assert.equal(offer.publicList, false);
   const sql = generateSql([offer]);
+  assert.ok(!sql.includes('create view'), 'no public view is created');
+  assert.ok(sql.includes('drop view if exists public.housing_offers_public;'), 'a leftover view is dropped');
+});
+
+test('generated SQL never exposes private fields in the public view', () => {
+  const sql = generateSql([{ ...offer, publicList: true }]);
   const view = sql.slice(sql.indexOf('create view'), sql.indexOf('where status'));
   for (const f of offer.fields) {
     assert.equal(view.includes(f.name), !!f.public, `${f.name} public=${!!f.public}`);

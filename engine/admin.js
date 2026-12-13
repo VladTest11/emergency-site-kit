@@ -78,7 +78,7 @@ async function dashboard(ctx, session) {
     [...STATUSES, 'all'].map((s) => h('button', {
       class: `tab ${ui.status === s ? 'active' : ''}`,
       onclick: () => { ui.status = s; ctx.rerender(); },
-    }, `${t(`st_${s}`)} (${s === 'all' ? all.length : counts[s]})`)));
+    }, `${lbl(module, `st_${s}`)} (${s === 'all' ? all.length : counts[s]})`)));
   const rows = ui.status === 'all' ? all : all.filter((r) => r.status === ui.status);
   const columns = ['id', 'created_at', 'status', ...module.fields.map((f) => f.name), 'admin_note'];
   body.append(
@@ -86,6 +86,10 @@ async function dashboard(ctx, session) {
     h('div', { class: 'cards' }, rows.map((r) => adminCard(ctx, module, r))));
   return h('div', {}, head, tabs, statusBar, body);
 }
+
+// Without a public list, "approved" means "checked by phone", not "published": the labels must not suggest otherwise.
+const UNLISTED_KEYS = new Set(['st_approved', 'act_approve']);
+const lbl = (module, key) => t(!module.publicList && UNLISTED_KEYS.has(key) ? `${key}_unlisted` : key);
 
 function adminCard(ctx, module, r) {
   const msg = h('span', { class: 'small ok' });
@@ -112,7 +116,7 @@ function adminCard(ctx, module, r) {
     const val = f.type === 'phone'
       ? h('a', { href: `tel:${String(v).replace(/[^\d+]/g, '')}`, 'data-latin': true }, v)
       : f.type === 'email' ? h('a', { href: `mailto:${v}`, 'data-latin': true }, v) : formatValue(f, v);
-    return h('div', { class: `kv ${f.public ? '' : 'private'}` }, h('span', { class: 'k' }, `${L(f.label)}: `), h('span', { class: 'v' }, val));
+    return h('div', { class: `kv ${f.public && module.publicList ? '' : 'private'}` }, h('span', { class: 'k' }, `${L(f.label)}: `), h('span', { class: 'v' }, val));
   });
 
   const m = ctx.config.matching;
@@ -141,14 +145,14 @@ function adminCard(ctx, module, r) {
   return h('article', { class: `card status-${r.status}` },
     h('div', { class: 'card-head' },
       h('h3', {}, `${t('ref')} ${r.id}`),
-      h('span', { class: `badge ${r.status}` }, t(`st_${r.status}`))),
+      h('span', { class: `badge ${r.status}` }, lbl(module, `st_${r.status}`))),
     h('div', { class: 'small' }, `${t('received')}: ${new Date(r.created_at).toLocaleString(state.lang === 'en' ? 'en-GB' : 'sr-Latn-RS')}`),
     fields,
     h('div', { class: 'field' }, h('label', {}, t('admin_note')), note,
       h('button', { class: 'btn', onclick: () => set({ admin_note: note.value || null }) }, t('save'))),
     matchBox,
     h('div', { class: 'actions' },
-      visibleActions.map(([a, s]) => h('button', { class: `btn ${a === 'approve' ? 'primary' : ''}`, onclick: () => set({ status: s }) }, t(`act_${a}`))),
+      visibleActions.map(([a, s]) => h('button', { class: `btn ${a === 'approve' ? 'primary' : ''}`, onclick: () => set({ status: s }) }, lbl(module, `act_${a}`))),
       h('button', { class: 'btn danger', onclick: async () => { if (confirm(t('confirm_delete'))) { try { await db().remove(module, r.id); ctx.rerender(); } catch (e) { msg.textContent = t(`err_${e.code ?? 'network'}`); } } } }, t('act_delete')),
       msg));
 }

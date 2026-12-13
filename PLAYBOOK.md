@@ -135,14 +135,16 @@ right records at *both* registrar name servers: GitHub checked too early and doe
 re-adds the domain (`gh api -X PUT repos/<owner>/<repo>/pages` with `cname` null, then the name) — the certificate
 was approved within seconds that way for smestajbaric.rs (2026-12-13).
 
-Then **[you]**: open the address on your phone, submit a test offer, log in at `…/#/admin`, publish it, check the
-public list shows no name/phone/address, then delete the test entry.
+Then **[you]**: open the address on your phone, submit a test offer, log in at `…/#/admin`, find it under
+"Na čekanju", then delete the test entry. (If a module has a public list, also approve the test entry and check the
+list shows no name/phone/address.)
 
 ## 4. Running it — every day
 
-- Open `…/#/admin` at least morning, noon and evening. **Pending** offers are not visible to anyone until you
-  click **"Objavi"**.
-- **Before publishing an offer, call the host.** Checklist:
+- Open `…/#/admin` at least morning, noon and evening. Housing offers are **never public**: matching happens only
+  through you. When you have checked an offer by phone, click **"Označi provereno"** so you can tell checked offers
+  from unchecked ones. (In a module with a public list, the same button is called **"Objavi"** and publishes it.)
+- **Before marking an offer as checked, call the host.** Checklist:
   - Is the address real and does the description match? Who else lives there?
   - For how long, and what costs (should be none or utilities only)?
   - Explain the rules: no keeping guests' documents, no work or favours in exchange, the coordinator stays in touch.
@@ -151,7 +153,9 @@ public list shows no name/phone/address, then delete the test entry.
 - **Requests** (people who need housing) are never public. Call them, find a suitable offer, then in the request
   card type the offer number into **"Poveži sa ponudom br."** and click **"Poveži"**. Both rows become "Povezano" and
   the match is logged. Give each side only the other's name and phone.
-- An offer with spare capacity can be published again from "Povezano" with **"Objavi"**.
+- An offer with spare capacity can be made available again from "Povezano" with **"Označi provereno"**.
+- Once a family is matched, you can send them the host's location as a map link by SMS or Viber, after the host has
+  agreed. The site has no feature for this on purpose.
 - **"Preuzmi CSV"** gives a spreadsheet you can hand to the Red Cross or municipality.
 - If someone reports abuse: set the offer to **"Odbij"**, write why in "Interna beleška", and if it is a crime, call 192.
 
@@ -180,7 +184,7 @@ Check Spam first, then:
 
 The built-in protections: each address may send 5 submissions per 10 minutes and 20 per day, each form takes at most 20
 per minute in total, and after 10 alerts in an hour the e-mails pause for the rest of that hour. Spam is never
-published: pending rows are invisible until you click "Objavi". So nothing is urgent. Clean up like this:
+published: nothing pending is visible to the public. So nothing is urgent. Clean up like this:
 
 1. In the admin page, note when the junk **started** and **stopped**. Use the time shown on the cards.
 2. Supabase → **SQL Editor** → **New query**. Paste this, put in your times, and click **Run**. It only **counts**
@@ -193,7 +197,7 @@ published: pending rows are invisible until you click "Objavi". So nothing is ur
    ```sql
    select * from public.fb_flood_cleanup('2026-12-14 10:00 Europe/Belgrade', '2026-12-14 11:00 Europe/Belgrade', really => true);
    ```
-   Only **pending** rows in that window are deleted. Anything already published, matched or closed is never touched.
+   Only **pending** rows in that window are deleted. Anything already checked/published, matched or closed is never touched.
    A real person who submitted during the flood is deleted too, so tighten the window if you can.
 4. If it keeps happening, tell the developer: the next defence is a CAPTCHA (it was left out on purpose, because it
    puts off older and stressed users).
@@ -205,7 +209,10 @@ published: pending rows are invisible until you click "Objavi". So nothing is ur
 paste the new `schema.sql` into the SQL Editor again (it is safe to re-run), and redeploy.
 
 Field types: `text`, `textarea`, `integer` (with `min`/`max`), `date` (with `notBefore`), `select` (`options`),
-`boolean`, `phone`, `email`. Per field: `required`, `public`, `noContact` (required for public free text),
+`boolean`, `phone`, `email`. Per module: `publicList` (`true` shows approved rows to everyone; housing offers are `false`, because
+matching goes through the coordinator and a public list helps impostors and discourages people when it is empty).
+Per field: `required`, `public` (shown only if the module has `publicList: true`), `noContact` (required for public
+free text),
 `filter` (`search` / `select` / `min` / `check`), `label` and `help` as `{ "sr": …, "en": … }`. Write Serbian in Latin
 script only — Cyrillic is generated automatically.
 

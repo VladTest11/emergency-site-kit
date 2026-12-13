@@ -105,11 +105,12 @@ create trigger fb_rate_limit before insert on ${q} for each row execute function
 drop trigger if exists fb_ip_limit on ${q};
 create trigger fb_ip_limit before insert on ${q} for each row execute function public.fb_ip_limit(${Number(rateLimit.perIp10min)}, ${Number(rateLimit.perIpDay)});`);
 
+  // checked for every module, so switching publicList on later can never expose a phone or e-mail
+  for (const f of m.fields) {
+    if (f.public && ['phone', 'email'].includes(f.type)) throw new Error(`${m.id}.${f.name}: phone/email fields can never be public`);
+  }
   if (m.publicList) {
     const pubCols = ['id', 'created_at', ...m.fields.filter((f) => f.public).map((f) => ident(f.name))];
-    for (const f of m.fields) {
-      if (f.public && ['phone', 'email'].includes(f.type)) throw new Error(`${m.id}.${f.name}: phone/email fields can never be public`);
-    }
     out.push(`drop view if exists ${q}_public;
 create view ${q}_public with (security_barrier = true) as
   select ${pubCols.join(', ')}
@@ -117,6 +118,10 @@ create view ${q}_public with (security_barrier = true) as
   where status = 'approved';
 revoke all on ${q}_public from anon, authenticated;
 grant select on ${q}_public to anon, authenticated;`);
+  } else {
+    // Turning a list off must also remove the view on a live database: hiding the page alone leaves the rows
+    // readable to anyone who calls the API directly.
+    out.push(`drop view if exists ${q}_public;`);
   }
   return out.join('\n');
 }

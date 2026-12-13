@@ -2,7 +2,7 @@
   "id": "housing_offer",
   "table": "housing_offers",
   "moderated": true,
-  "publicList": true,
+  "publicList": false,
   "title": {
     "sr": "Nudim smeštaj",
     "en": "I can offer accommodation"
@@ -12,8 +12,8 @@
     "en": "Accommodation offers"
   },
   "intro": {
-    "sr": "Hvala što pomažete. Smeštaj preko ove stranice je uvek besplatan. Vaša ponuda neće biti objavljena dok je koordinator ne pregleda. Javno se prikazuju samo mesto, kapacitet i datumi — nikada vaše ime, telefon ili tačna adresa. Koordinator vas zove pre nego što bilo koga uputi kod vas.",
-    "en": "Thank you for helping. Accommodation through this site is always free. Your offer is not published until a coordinator reviews it. Only the area, capacity and dates are shown publicly — never your name, phone or exact address. A coordinator calls you before sending anyone to you."
+    "sr": "Hvala što pomažete. Smeštaj preko ove stranice je uvek besplatan. Ništa od vaše ponude se ne objavljuje — vidi je samo koordinator. Koordinator vas zove da proveri ponudu i ponovo pre nego što bilo koga uputi kod vas.",
+    "en": "Thank you for helping. Accommodation through this site is always free. Nothing from your offer is published — only the coordinator sees it. The coordinator calls you to check the offer, and again before sending anyone to you."
   },
   "success": {
     "sr": "Hvala! Ponuda je primljena. Koordinator će je pregledati i javiti vam se telefonom pre nego što je objavi ili poveže sa porodicom.",
@@ -162,8 +162,8 @@
       "max": 500,
       "noContact": true,
       "label": {
-        "sr": "Kratak opis (javno)",
-        "en": "Short description (public)"
+        "sr": "Kratak opis",
+        "en": "Short description"
       },
       "help": {
         "sr": "Npr. grejanje, kupatilo, sprat. Ne upisujte telefon, e-mail ni adresu — biće odbijeno.",

@@ -21,11 +21,11 @@ do $$ begin
   exception when insufficient_privilege then null; end;
   begin perform * from public.housing_requests; raise exception 'FAIL: anon can read requests table';
   exception when insufficient_privilege then null; end;
-  if (select count(*) from public.housing_offers_public) <> 0 then raise exception 'FAIL: pending offer visible publicly'; end if;
-  begin perform 1 from pg_class where relname = 'housing_requests_public';
-    if found then raise exception 'FAIL: requests have a public view'; end if; end;
+  if exists (select 1 from pg_class where relname in ('housing_offers_public', 'housing_requests_public')) then
+    raise exception 'FAIL: offers or requests have a public view';
+  end if;
 end $$;
-\echo PASS anon cannot read tables, pending offers are not public, requests have no public view
+\echo PASS anon cannot read tables, offers and requests have no public view (run.sh planted a stale one; the schema dropped it)
 
 do $$ begin
   begin
@@ -110,18 +110,15 @@ do $$ begin
 end $$;
 \echo PASS admin (case-insensitive e-mail) reads all, approves, records a match
 
--- ───────── public view after approval ─────────
+-- ───────── anon after approval ─────────
 reset role;
 set role anon;
 set request.jwt.claims = '{"role":"anon"}';
 do $$ begin
-  if (select count(*) from public.housing_offers_public) <> 1 then raise exception 'FAIL: approved offer not public'; end if;
-  if exists (select 1 from information_schema.columns where table_name = 'housing_offers_public'
-             and column_name in ('contact_name', 'phone', 'email', 'address', 'host_note', 'admin_note', 'status', 'hp')) then
-    raise exception 'FAIL: public view exposes a private column';
-  end if;
+  begin perform * from public.housing_offers; raise exception 'FAIL: anon can read offers table after approval';
+  exception when insufficient_privilege then null; end;
 end $$;
-\echo PASS approved offer is public and the view has no private columns
+\echo PASS an approved (checked) offer is still not readable by anon
 
 -- ───────── flood protection ─────────
 do $$ begin
