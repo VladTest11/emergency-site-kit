@@ -3,6 +3,13 @@
   "table": "housing_requests",
   "moderated": false,
   "publicList": false,
+  "publicCount": {
+    "text": {
+      "sr": { "one": "Smeštaj trenutno traži {{n}} porodica.", "few": "Smeštaj trenutno traže {{n}} porodice.", "many": "Smeštaj trenutno traži {{n}} porodica." },
+      "en": { "one": "{{n}} family is looking for accommodation right now.", "other": "{{n}} families are looking for accommodation right now." }
+    },
+    "cta": { "sr": "Ako imate slobodnu sobu, stan ili kuću — javite se.", "en": "If you have a free room, flat or house, please offer it." }
+  },
   "title": { "sr": "Tražim smeštaj", "en": "I need accommodation" },
   "intro": {
     "sr": "Ovaj formular vidi samo koordinator — ništa od ovoga se ne objavljuje. Koordinator će vas pozvati i predložiti proverenu ponudu. Niko ne sme da traži novac, lična dokumenta ili bilo kakvu uslugu zauzvrat. Ako ste u neposrednoj opasnosti, zovite 192 (policija) ili 194 (hitna pomoć).",

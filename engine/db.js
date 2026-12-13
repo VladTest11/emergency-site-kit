@@ -54,6 +54,7 @@ async function supabaseBackend(config) {
     },
     async signOut() { await client.auth.signOut(); },
     async isAdmin() { const { data, error } = await client.rpc('is_admin'); return !error && data === true; },
+    async count(module) { return check(await client.rpc(`fb_count_${module.table}`)); },
     async listAll(module) {
       return check(await client.from(module.table).select('*').order('created_at', { ascending: false }).limit(5000));
     },
@@ -86,6 +87,7 @@ function localBackend(config) {
         .map((r) => Object.fromEntries(pub.map((k) => [k, r[k]])));
     },
     async session() { const e = localStorage.getItem(`${ns}admin`); return e ? { email: e } : null; },
+    async count(module) { return read(module.table).filter((r) => r.status === 'pending').length; },
     async signIn(email) { localStorage.setItem(`${ns}admin`, email); },
     async signOut() { localStorage.removeItem(`${ns}admin`); },
     async isAdmin() { return true; },

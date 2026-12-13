@@ -9,7 +9,7 @@ Rukovalac: {{controller}}. Kontakt: {{coordinatorContact}}.
 ## Koje podatke i zašto
 
 - **Ponude smeštaja:** ime, telefon, e-mail (nije obavezan), adresa i opis smeštaja. Svrha: da koordinator proveri ponudu i poveže je sa porodicom kojoj je smeštaj potreban. **Ništa se ne objavljuje.**
-- **Zahtevi za smeštaj:** ime, telefon, broj članova domaćinstva i potrebe koje sami navedete. Svrha: pronalaženje smeštaja. **Ništa se ne objavljuje.** Podatke o zdravlju ili invaliditetu upisujte samo ako su važni za izbor smeštaja.
+- **Zahtevi za smeštaj:** ime, telefon, broj članova domaćinstva i potrebe koje sami navedete. Svrha: pronalaženje smeštaja. **Ništa se ne objavljuje.** Na početnoj strani prikazuje se samo ukupan broj porodica koje trenutno traže smeštaj. Podatke o zdravlju ili invaliditetu upisujte samo ako su važni za izbor smeštaja.
 
 ## Pravni osnov
 

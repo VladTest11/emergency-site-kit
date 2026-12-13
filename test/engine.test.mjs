@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { toCyrillic } from '../engine/translit.js';
 import { validateRow, containsContact } from '../engine/validate.js';
-import { markdown, toCsv, fillPlaceholders } from '../engine/util.js';
+import { markdown, toCsv, fillPlaceholders, pluralKey } from '../engine/util.js';
 import { generateSql, loadSite } from '../tools/gen-sql.mjs';
 import { checkConfig } from '../tools/build.mjs';
 
@@ -69,6 +69,21 @@ test('csv quotes separators and starts with a BOM', () => {
 
 test('placeholders fill known keys and leave unknown ones visible', () => {
   assert.equal(fillPlaceholders('{{a}} {{b}}', { a: '1' }), '1 {{b}}');
+});
+
+test('Serbian and English plural forms for the waiting counter', () => {
+  const sr = [1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111, 112].map((n) => pluralKey('sr', n));
+  assert.deepEqual(sr, ['one', 'few', 'few', 'many', 'many', 'many', 'many', 'one', 'few', 'many', 'one', 'many', 'many']);
+  assert.deepEqual([1, 2].map((n) => pluralKey('en', n)), ['one', 'other']);
+});
+
+test('requests expose only a count function; offers have none and a leftover one is dropped', () => {
+  const request = JSON.parse(readFileSync(new URL('../modules/housing_request.json', import.meta.url)));
+  const sql = generateSql([request]);
+  const fn = sql.slice(sql.indexOf('create or replace function public.fb_count_housing_requests'));
+  assert.match(fn, /returns integer[\s\S]*select count\(\*\)::integer from public\.housing_requests where status = 'pending';/);
+  assert.ok(sql.includes('grant execute on function public.fb_count_housing_requests() to anon, authenticated;'));
+  assert.ok(generateSql([offer]).includes('drop function if exists public.fb_count_housing_offers();'));
 });
 
 test('housing offers have no public list, and the SQL removes a leftover public view', () => {

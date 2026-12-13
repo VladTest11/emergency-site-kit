@@ -87,6 +87,7 @@ try {
   check('home renders title', t.includes('Smeštaj za Barič'));
   check('demo banner shown without database', t.includes('DEMO REŽIM'));
   check('home has two actions (offer, request) and no offers list', (await js(`return document.querySelectorAll('.actions-home a').length;`)) === 2);
+  check('no waiting counter while nobody is waiting', !(await text()).includes('trenutno traži'));
   check('official info line is on the home page', t.includes('064/127-66-00'));
   await shot('1-home');
 
@@ -137,6 +138,11 @@ try {
   await fill({ contact_name: 'Mika Mikić', phone: '+381 65 222 3333', household_size: '4', needed_from: '2026-12-14', duration: 'month', consent: true });
   await submit();
   check('request is accepted', (await text()).includes('Primili smo vaš zahtev'));
+  await go('#/');
+  await sleep(300);
+  t = await text();
+  check('home shows "1 porodica" waiting, and no details of the request', t.includes('Smeštaj trenutno traži 1 porodica.') && t.includes('javite se') && !t.includes('Mika'));
+  await shot('5-home-waiting');
 
   await go('#/admin');
   await clickText('.tab', 'Tražim smeštaj');
@@ -146,6 +152,9 @@ try {
   await clickText('.tab', 'Povezivanja');
   t = await text();
   check('match is logged', t.includes('housing_requests #1') && t.includes('housing_offers #1'));
+  await go('#/');
+  await sleep(300);
+  check('a matched family is no longer counted as waiting', !(await text()).includes('trenutno traži'));
 
   await go('#/');
   await clickText('.langs button', 'Ћирилица');

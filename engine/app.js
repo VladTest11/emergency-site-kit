@@ -1,6 +1,6 @@
 // Entry point: loads config.json + module definitions, routes by URL hash, renders pages.
 // Routes:  #/  ·  #/form/<module>[?field=value]  ·  #/list/<module>  ·  #/page/<name>  ·  #/admin
-import { h, clear, markdown, fillPlaceholders, fmtDate } from './util.js';
+import { h, clear, markdown, fillPlaceholders, fmtDate, pluralKey } from './util.js';
 import { state, t, L, base, applyScript, langAttr } from './i18n.js';
 import { initDb, db } from './db.js';
 import { renderForm } from './form.js';
@@ -86,6 +86,16 @@ function home() {
       h('a', { href: `tel:${k.phone.replace(/[^\d+]/g, '')}`, class: 'tel', 'data-latin': true }, k.phone),
       k.verified ? '' : h('span', { class: 'chip warn' }, t('unverified'))))),
     c.pages.includes('info') ? h('p', {}, h('a', { href: '#/page/info' }, t('more_info'))) : '');
+  // "N families are waiting": only a number from the database, shown when it is above zero (see publicCount)
+  const waiting = h('div', { class: 'waiting', 'aria-live': 'polite' });
+  for (const m of c.modules.map((id) => ctx.modules[id]).filter((x) => x?.publicCount)) {
+    db().count(m).then((n) => {
+      if (!(n > 0)) return;
+      const forms = m.publicCount.text[state.lang === 'en' ? 'en' : 'sr'];
+      waiting.append(h('p', {}, h('strong', {}, fillPlaceholders(forms[pluralKey(state.lang, n)], { n: String(n) })), ' ', L(m.publicCount.cta)));
+      applyScript(waiting);
+    }).catch(() => {}); // the count is a nice-to-have: never show an error for it
+  }
   const links = c.links?.length
     ? h('div', { class: 'box' }, h('h2', {}, t('links_title')),
       h('ul', {}, c.links.map((l) => h('li', {}, h('a', { href: l.url, rel: 'noopener', target: '_blank' }, L(l.label))))))
@@ -94,6 +104,7 @@ function home() {
     h('h1', {}, L(c.title)),
     h('p', { class: 'intro' }, L(c.tagline)),
     h('div', { class: 'actions-home' }, actions),
+    waiting,
     h('p', { class: 'note' }, t('unofficial')),
     coordinator, contacts, links);
 }

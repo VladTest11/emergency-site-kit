@@ -24,6 +24,10 @@ export function checkConfig(config, modules) {
     for (const k of ['from', 'to']) if (!config.modules.includes(config.matching[k])) problems.push(`matching.${k} is not an enabled module`);
   }
   for (const m of modules) {
+    if (m.publicCount) {
+      for (const k of ['one', 'few', 'many']) if (!m.publicCount.text?.sr?.[k]?.includes('{{n}}')) problems.push(`${m.id}.publicCount.text.sr.${k} is missing or has no {{n}}`);
+      if (!m.publicCount.cta?.sr) problems.push(`${m.id}.publicCount.cta has no Serbian text`);
+    }
     for (const f of m.fields) {
       if (!f.label?.sr) problems.push(`${m.id}.${f.name} has no Serbian label`);
       if (f.public && ['phone', 'email'].includes(f.type)) problems.push(`${m.id}.${f.name}: phone/email can never be public`);

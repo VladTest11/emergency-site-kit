@@ -110,6 +110,8 @@ input.short { width: 7rem; }
 .match { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; background: #eef3f9; padding: .5rem; border-radius: 8px; }
 .match input[type=text] { flex: 1 1 12rem; width: auto; }
 .ok { color: var(--good); }
+.waiting:empty { display: none; }
+.waiting p { margin: .5rem 0; }
 table.matches { width: 100%; border-collapse: collapse; background: var(--card); margin-top: .6rem; font-size: .9rem; }
 table.matches th, table.matches td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; }
 

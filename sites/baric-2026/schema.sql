@@ -171,6 +171,7 @@ create trigger fb_rate_limit before insert on public.housing_offers for each row
 drop trigger if exists fb_ip_limit on public.housing_offers;
 create trigger fb_ip_limit before insert on public.housing_offers for each row execute function public.fb_ip_limit(5, 20);
 drop view if exists public.housing_offers_public;
+drop function if exists public.fb_count_housing_offers();
 
 -- ───────────── module: housing_request ─────────────
 create table if not exists public.housing_requests (
@@ -253,6 +254,12 @@ create trigger fb_rate_limit before insert on public.housing_requests for each r
 drop trigger if exists fb_ip_limit on public.housing_requests;
 create trigger fb_ip_limit before insert on public.housing_requests for each row execute function public.fb_ip_limit(5, 20);
 drop view if exists public.housing_requests_public;
+create or replace function public.fb_count_housing_requests() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::integer from public.housing_requests where status = 'pending';
+$$;
+revoke all on function public.fb_count_housing_requests() from public;
+grant execute on function public.fb_count_housing_requests() to anon, authenticated;
 
 -- ───────────── matches (admin-only log of who was placed where) ─────────────
 create table if not exists public.matches (

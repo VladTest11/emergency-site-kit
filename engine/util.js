@@ -51,6 +51,15 @@ export function markdown(src) {
   return out.join('\n');
 }
 
+// Plural form for a count: Serbian has one (1, 21, 31…), few (2–4, 22–24…) and many (5–20, 25…); English one/other.
+export function pluralKey(lang, n) {
+  if (lang === 'en') return n === 1 ? 'one' : 'other';
+  const d = n % 10; const hd = n % 100;
+  if (d === 1 && hd !== 11) return 'one';
+  if (d >= 2 && d <= 4 && (hd < 12 || hd > 14)) return 'few';
+  return 'many';
+}
+
 export function fillPlaceholders(text, vars) {
   return text.replace(/\{\{(\w+)\}\}/g, (_, k) => (vars[k] ?? `{{${k}}}`));
 }

@@ -210,7 +210,9 @@ paste the new `schema.sql` into the SQL Editor again (it is safe to re-run), and
 
 Field types: `text`, `textarea`, `integer` (with `min`/`max`), `date` (with `notBefore`), `select` (`options`),
 `boolean`, `phone`, `email`. Per module: `publicList` (`true` shows approved rows to everyone; housing offers are `false`, because
-matching goes through the coordinator and a public list helps impostors and discourages people when it is empty).
+matching goes through the coordinator and a public list helps impostors and discourages people when it is empty),
+`publicCount` (the home page shows how many rows are open — a number from a database function, never a row; used for
+housing requests: "Smeštaj trenutno traži 2 porodice", which tells hosts the need is real without describing anyone).
 Per field: `required`, `public` (shown only if the module has `publicList: true`), `noContact` (required for public
 free text),
 `filter` (`search` / `select` / `min` / `check`), `label` and `help` as `{ "sr": …, "en": … }`. Write Serbian in Latin

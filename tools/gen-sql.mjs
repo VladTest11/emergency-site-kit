@@ -123,6 +123,17 @@ grant select on ${q}_public to anon, authenticated;`);
     // readable to anyone who calls the API directly.
     out.push(`drop view if exists ${q}_public;`);
   }
+  // publicCount: anyone may learn HOW MANY rows are open (status pending), nothing else — no rows, no columns.
+  if (m.publicCount) {
+    out.push(`create or replace function public.fb_count_${t}() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::integer from ${q} where status = 'pending';
+$$;
+revoke all on function public.fb_count_${t}() from public;
+grant execute on function public.fb_count_${t}() to anon, authenticated;`);
+  } else {
+    out.push(`drop function if exists public.fb_count_${t}();`);
+  }
   return out.join('\n');
 }
 

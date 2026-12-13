@@ -28,6 +28,13 @@ end $$;
 \echo PASS anon cannot read tables, offers and requests have no public view (run.sh planted a stale one; the schema dropped it)
 
 do $$ begin
+  if public.fb_count_housing_requests() <> 1 then raise exception 'FAIL: waiting count is % not 1', public.fb_count_housing_requests(); end if;
+  begin perform public.fb_count_housing_offers(); raise exception 'FAIL: offers have a count function';
+  exception when undefined_function then null; end;
+end $$;
+\echo PASS anon gets the number of waiting requests (and nothing for offers)
+
+do $$ begin
   begin
     insert into public.housing_offers (consent, area, kind, capacity, available_from, contact_name, phone, address, status)
     values (true, 'X', 'room', 1, '2026-12-14', 'A', '0641234567', 'B', 'approved');

@@ -30,7 +30,7 @@ test/               unit tests, SQL security tests (Docker), headless-Chrome end
 | `tools/deploy-gh.sh <slug> <repo>` | publish to GitHub Pages (refuses demo-mode sites) |
 
 Available modules: `housing_offer` (moderated, never public: matching only
-through the coordinator), `housing_request` (private), `transport_offer` (public list, moderated), `volunteer` (private).
+through the coordinator), `housing_request` (private; the home page shows only how many are waiting), `transport_offer` (public list, moderated), `volunteer` (private).
 
 ## Security model — enforced by the database, not the page
 
