@@ -17,7 +17,7 @@ Most people who offer help mean it. But after every disaster some people try to 
 - The coordinator will phone you before sending anyone. Agree clearly on the number of people and duration.
 - Accommodation is free — do not ask guests for money. If you cannot cover the bills for a longer stay, tell the coordinator.
 - Do not ask to keep guests' documents or for any favour in return.
-- If things change (you can no longer host), tell the coordinator so we remove the offer.
+- If things change (you can no longer host), tell the coordinator, and we will stop sending guests to you.
 
 ## Report abuse
 

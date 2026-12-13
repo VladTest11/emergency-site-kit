@@ -17,7 +17,7 @@ Većina ljudi koji nude pomoć to radi iskreno. Ali posle svake katastrofe pojav
 - Koordinator će vas pozvati pre nego što bilo koga uputi kod vas. Dogovorite se jasno: broj osoba i trajanje.
 - Smeštaj je besplatan — od gostiju ne tražite novac. Ako za duži boravak ne možete da pokrijete troškove, recite koordinatoru.
 - Nemojte tražiti dokumenta gostiju na čuvanje niti bilo kakvu protivuslugu.
-- Ako se okolnosti promene (više ne možete da primite goste), javite koordinatoru da ponudu skinemo.
+- Ako se okolnosti promene (više ne možete da primite goste), javite koordinatoru — nećemo vam više upućivati goste.
 
 ## Prijavite zloupotrebu
 
