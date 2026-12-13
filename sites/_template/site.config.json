@@ -1,0 +1,91 @@
+{
+  "slug": "TEMPLATE",
+  "title": {
+    "sr": "NASLOV",
+    "en": "TITLE"
+  },
+  "tagline": {
+    "sr": "Jedna rečenica: šta se dogodilo, kome je stranica namenjena.",
+    "en": "One sentence: what happened and who this site is for."
+  },
+  "accent": "#1f5f99",
+  "languages": [
+    "sr-Latn",
+    "sr-Cyrl",
+    "en"
+  ],
+  "updated": "2000-01-01",
+  "retentionUntil": "2000-12-31",
+  "controller": "",
+  "maxPerMinute": 20,
+  "supabase": {
+    "url": "",
+    "key": ""
+  },
+  "coordinator": {
+    "email": "",
+    "phone": "",
+    "hours": {
+      "sr": "svakog dana 9–21h",
+      "en": "daily 9:00–21:00"
+    }
+  },
+  "modules": [
+    "housing_offer",
+    "housing_request"
+  ],
+  "home": [
+    {
+      "module": "housing_offer",
+      "view": "form",
+      "style": "primary"
+    },
+    {
+      "module": "housing_request",
+      "view": "form",
+      "style": "primary"
+    },
+    {
+      "module": "housing_offer",
+      "view": "list",
+      "style": "secondary"
+    }
+  ],
+  "matching": {
+    "from": "housing_request",
+    "to": "housing_offer",
+    "refField": "offer_ref"
+  },
+  "contacts": [
+    {
+      "label": {
+        "sr": "Policija",
+        "en": "Police"
+      },
+      "phone": "192",
+      "verified": true
+    },
+    {
+      "label": {
+        "sr": "Vatrogasci",
+        "en": "Fire brigade"
+      },
+      "phone": "193",
+      "verified": true
+    },
+    {
+      "label": {
+        "sr": "Hitna pomoć",
+        "en": "Ambulance"
+      },
+      "phone": "194",
+      "verified": true
+    }
+  ],
+  "links": [],
+  "pages": [
+    "info",
+    "safety",
+    "privacy"
+  ]
+}

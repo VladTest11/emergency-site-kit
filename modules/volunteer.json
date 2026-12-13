@@ -1,0 +1,31 @@
+{
+  "id": "volunteer",
+  "table": "volunteers",
+  "moderated": false,
+  "publicList": false,
+  "title": { "sr": "Želim da volontiram", "en": "I want to volunteer" },
+  "intro": {
+    "sr": "Prijavu vidi samo koordinator. Javićemo vam se kada bude potrebna pomoć za koju ste se prijavili. Ne dolazite na teren bez poziva — to ometa službe.",
+    "en": "Only the coordinator sees this. We will contact you when help you signed up for is needed. Please do not go to the site uninvited — it hinders the services."
+  },
+  "success": {
+    "sr": "Hvala! Koordinator će vas kontaktirati kada bude potrebno.",
+    "en": "Thank you! The coordinator will contact you when needed."
+  },
+  "fields": [
+    { "name": "contact_name", "type": "text", "required": true, "max": 80, "label": { "sr": "Ime i prezime", "en": "Full name" } },
+    { "name": "phone", "type": "phone", "required": true, "label": { "sr": "Telefon", "en": "Phone" } },
+    { "name": "email", "type": "email", "label": { "sr": "E-mail (nije obavezno)", "en": "E-mail (optional)" } },
+    { "name": "area", "type": "text", "required": true, "max": 80, "label": { "sr": "Gde živite", "en": "Where you live" } },
+    { "name": "has_car", "type": "boolean", "label": { "sr": "Imam automobil / mogu da vozim", "en": "I have a car / can drive" } },
+    { "name": "medical", "type": "boolean", "label": { "sr": "Medicinsko obrazovanje", "en": "Medical training" } },
+    { "name": "construction", "type": "boolean", "label": { "sr": "Građevinski i zanatski radovi", "en": "Construction and repair work" } },
+    { "name": "childcare", "type": "boolean", "label": { "sr": "Čuvanje dece", "en": "Childcare" } },
+    { "name": "psychosocial", "type": "boolean", "label": { "sr": "Psihosocijalna podrška", "en": "Psychosocial support" } },
+    { "name": "logistics", "type": "boolean", "label": { "sr": "Sortiranje i podela pomoći", "en": "Sorting and distributing aid" } },
+    { "name": "availability", "type": "text", "max": 160,
+      "label": { "sr": "Kada ste dostupni", "en": "When you are available" },
+      "help": { "sr": "Npr. vikendom, radnim danima posle 17h.", "en": "E.g. weekends, weekdays after 5 pm." } },
+    { "name": "notes", "type": "textarea", "max": 1000, "label": { "sr": "Još nešto (jezici, oprema…)", "en": "Anything else (languages, equipment…)" } }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "emergency-site-kit",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Kit for building emergency-response websites in under an hour",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:sql": "test/sql/run.sh",
+    "build": "node tools/build.mjs",
+    "serve": "tools/serve.sh"
+  }
+}

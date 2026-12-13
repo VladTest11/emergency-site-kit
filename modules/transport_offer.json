@@ -1,0 +1,41 @@
+{
+  "id": "transport_offer",
+  "table": "transport_offers",
+  "moderated": true,
+  "publicList": true,
+  "title": { "sr": "Nudim prevoz", "en": "I can offer transport" },
+  "listTitle": { "sr": "Ponude prevoza", "en": "Transport offers" },
+  "intro": {
+    "sr": "Ponuda se objavljuje tek posle provere. Javno se prikazuju samo relacija, datum i broj mesta — nikada vaše ime ni telefon.",
+    "en": "Offers are published only after review. Only the route, date and seats are public — never your name or phone."
+  },
+  "success": {
+    "sr": "Hvala! Koordinator će pregledati ponudu i javiti vam se.",
+    "en": "Thank you! The coordinator will review the offer and contact you."
+  },
+  "cardTitleField": "kind",
+  "fields": [
+    { "name": "kind", "type": "select", "required": true, "public": true, "filter": "select",
+      "label": { "sr": "Vrsta prevoza", "en": "Type of transport" },
+      "options": [
+        { "value": "people", "label": { "sr": "Prevoz ljudi", "en": "People" } },
+        { "value": "goods", "label": { "sr": "Prevoz stvari / selidba", "en": "Goods / moving" } },
+        { "value": "medical", "label": { "sr": "Do lekara / bolnice", "en": "To doctor / hospital" } }
+      ] },
+    { "name": "from_area", "type": "text", "required": true, "public": true, "max": 80, "noContact": true, "filter": "search",
+      "label": { "sr": "Polazište", "en": "From" } },
+    { "name": "to_area", "type": "text", "public": true, "max": 80, "noContact": true,
+      "label": { "sr": "Odredište (ako je poznato)", "en": "To (if known)" } },
+    { "name": "seats", "type": "integer", "required": true, "public": true, "min": 1, "max": 60, "filter": "min",
+      "label": { "sr": "Slobodnih mesta", "en": "Free seats" } },
+    { "name": "date_from", "type": "date", "required": true, "public": true, "label": { "sr": "Dostupno od", "en": "Available from" } },
+    { "name": "date_until", "type": "date", "public": true, "notBefore": "date_from", "label": { "sr": "Dostupno do", "en": "Available until" } },
+    { "name": "accessible", "type": "boolean", "public": true, "filter": "check",
+      "label": { "sr": "Pogodno za invalidska kolica", "en": "Wheelchair suitable" } },
+    { "name": "description", "type": "textarea", "public": true, "max": 500, "noContact": true,
+      "label": { "sr": "Kratak opis (javno)", "en": "Short description (public)" },
+      "help": { "sr": "Bez telefona i e-maila.", "en": "No phone or e-mail." } },
+    { "name": "contact_name", "type": "text", "required": true, "max": 80, "label": { "sr": "Ime i prezime", "en": "Full name" } },
+    { "name": "phone", "type": "phone", "required": true, "label": { "sr": "Telefon", "en": "Phone" } }
+  ]
+}

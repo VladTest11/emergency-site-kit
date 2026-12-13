@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+// End-to-end smoke test in headless Chrome (no npm dependencies: raw DevTools protocol over Node's WebSocket).
+// Runs against a site served in DEMO mode (no Supabase configured) — exercises the full volunteer flow:
+// offer → hidden until approved → admin approves → public card without contacts → request with offer ref → match.
+//
+// Usage: tools/serve.sh baric-2026   (in another terminal)   then   node test/e2e/smoke.mjs [url] [screenshot-dir]
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const URL_ = process.argv[2] || 'http://localhost:8080/';
+const SHOTS = process.argv[3] || '';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const PORT = 9333;
+
+const profile = mkdtempSync(join(tmpdir(), 'fb-chrome-'));
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
+  '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let ws; let seq = 0; const pending = new Map(); const errors = [];
+async function connect() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+      const page = list.find((t) => t.type === 'page');
+      if (page) { ws = new WebSocket(page.webSocketDebuggerUrl); break; }
+    } catch { /* not up yet */ }
+    await sleep(200);
+  }
+  await new Promise((r) => ws.addEventListener('open', r));
+  ws.addEventListener('message', (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+    if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description ?? 'exception');
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push(msg.params.args.map((a) => a.value ?? a.description).join(' '));
+  });
+}
+const send = (method, params = {}) => new Promise((r) => { const id = ++seq; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
+async function js(expr) {
+  const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+  if (r.result?.exceptionDetails) throw new Error(`page JS failed: ${r.result.exceptionDetails.exception?.description}`);
+  return r.result?.result?.value;
+}
+async function go(hash) { await js(`location.hash = ${JSON.stringify(hash)};`); await sleep(400); }
+async function shot(name) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(r.result.data, 'base64'));
+}
+const results = [];
+function check(name, cond, detail = '') { results.push([cond, name, detail]); console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${cond ? '' : ` ${detail}`}`); }
+
+// fills a form by field name; radios by value, checkboxes by true
+const fill = (values) => js(`
+  const v = ${JSON.stringify(values)};
+  for (const [k, val] of Object.entries(v)) {
+    const els = document.querySelectorAll('[name="' + k + '"]');
+    for (const el of els) {
+      if (el.type === 'radio') el.checked = el.value === val;
+      else if (el.type === 'checkbox') el.checked = !!val;
+      else { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+  }`);
+const submit = async () => { await js(`document.querySelector('form button[type=submit]').click();`); await sleep(500); };
+const text = () => js('return document.body.innerText;');
+const clickText = async (sel, label) => {
+  const ok = await js(`const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => e.textContent.trim().startsWith(${JSON.stringify(label)})); if (b) b.click(); return !!b;`);
+  await sleep(500);
+  return ok;
+};
+
+try {
+  await connect();
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: URL_ });
+  await sleep(1200);
+  check('first visit opens in Serbian Latin even in an English browser', (await js('return document.body.innerText;')).includes('Nudim smeštaj'));
+  await js(`localStorage.clear(); localStorage.setItem('fb:lang', 'sr-Latn');`);
+  await send('Page.reload'); await sleep(1200);
+
+  let t = await text();
+  check('home renders title', t.includes('Smeštaj za Barič'));
+  check('demo banner shown without database', t.includes('DEMO REŽIM'));
+  check('home has three actions', (await js(`return document.querySelectorAll('.actions-home a').length;`)) === 3);
+  check('official info line is on the home page', t.includes('064/127-66-00'));
+  await shot('1-home');
+
+  await go('#/form/housing_offer');
+  const offer = { area: 'Obrenovac, Zvečka', kind: 'room', capacity: '3', available_from: '2026-12-14', cost: 'free', children_ok: true,
+    description: 'Topla soba, zovite 064 123 4567', contact_name: 'Pera Perić', phone: '064 123 4567', address: 'Ulica 1', consent: true };
+  await fill(offer);
+  await submit();
+  t = await text();
+  check('phone number in public description is blocked', t.includes('uklonite telefon'));
+  await shot('2-form-error');
+  await fill({ description: 'Topla soba sa kupatilom, prizemlje.' });
+  await submit();
+  t = await text();
+  check('valid offer is accepted', t.includes('Ponuda je primljena'));
+
+  await go('#/list/housing_offer');
+  t = await text();
+  check('pending offer is NOT public', t.includes('Trenutno nema objavljenih ponuda'));
+
+  await go('#/admin');
+  await fill({}); // no-op, page settles
+  await js(`document.querySelector('input[type=email]').value = 'demo@example.org'; document.querySelector('input[type=password]').value = 'x'; document.querySelector('form').requestSubmit();`);
+  await sleep(700);
+  t = await text();
+  check('admin sees pending offer with private phone', t.includes('064 123 4567') && t.includes('Na čekanju (1)'));
+  await shot('3-admin');
+  check('admin can publish', await clickText('.card button', 'Objavi'));
+
+  await go('#/list/housing_offer');
+  t = await text();
+  check('approved offer is public', t.includes('Obrenovac, Zvečka') && t.includes('Soba · 3 osobe') && !t.includes('Slobodno do'));
+  check('public card hides name, phone and address', !t.includes('Pera') && !t.includes('064 123') && !t.includes('Ulica 1'));
+  await shot('4-list');
+
+  check('"I want this place" goes to request form', await clickText('.card a', 'Želim ovaj smeštaj'));
+  check('offer ref prefilled', (await js(`return document.querySelector('[name=offer_ref]').value;`)) === '1');
+  await fill({ contact_name: 'Mika Mikić', phone: '+381 65 222 3333', household_size: '4', needed_from: '2026-12-14', duration: 'month', consent: true });
+  await submit();
+  check('request is accepted', (await text()).includes('Primili smo vaš zahtev'));
+
+  await go('#/admin');
+  await clickText('.tab', 'Tražim smeštaj');
+  check('admin matches request to offer', await clickText('.match button', 'Poveži'));
+  await sleep(900);
+  await clickText('.tab', 'Povezivanja');
+  t = await text();
+  check('match is logged', t.includes('housing_requests #1') && t.includes('housing_offers #1'));
+
+  await go('#/list/housing_offer');
+  check('matched offer leaves the public list', (await text()).includes('Trenutno nema objavljenih ponuda'));
+
+  await go('#/');
+  await clickText('.langs button', 'Ћирилица');
+  t = await text();
+  check('Cyrillic switch works', t.includes('Смештај за Барич') && t.includes('192'));
+  await shot('5-cyrillic');
+  await clickText('.langs button', 'English');
+  check('English switch works', (await text()).includes('I can offer accommodation'));
+
+  await go('#/page/privacy');
+  t = await text();
+  check('privacy page renders with retention date', t.includes('Personal data notice') && /2027/.test(t));
+  await go('#/page/safety');
+  check('safety page renders', (await text()).includes('Nobody may take your identity documents'));
+
+  check('no JavaScript errors in the console', errors.length === 0, errors.join(' | '));
+} catch (e) {
+  check('smoke test ran to completion', false, e.stack);
+} finally {
+  ws?.close(); chrome.kill();
+  const failed = results.filter(([ok]) => !ok).length;
+  console.log(`\n${results.length - failed}/${results.length} passed`);
+  process.exit(failed ? 1 : 0);
+}

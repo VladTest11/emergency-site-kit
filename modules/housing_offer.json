@@ -1,0 +1,237 @@
+{
+  "id": "housing_offer",
+  "table": "housing_offers",
+  "moderated": true,
+  "publicList": true,
+  "title": {
+    "sr": "Nudim smeštaj",
+    "en": "I can offer accommodation"
+  },
+  "listTitle": {
+    "sr": "Ponude smeštaja",
+    "en": "Accommodation offers"
+  },
+  "intro": {
+    "sr": "Hvala što pomažete. Smeštaj preko ove stranice je uvek besplatan. Vaša ponuda neće biti objavljena dok je koordinator ne pregleda. Javno se prikazuju samo mesto, kapacitet i datumi — nikada vaše ime, telefon ili tačna adresa. Koordinator vas zove pre nego što bilo koga uputi kod vas.",
+    "en": "Thank you for helping. Accommodation through this site is always free. Your offer is not published until a coordinator reviews it. Only the area, capacity and dates are shown publicly — never your name, phone or exact address. A coordinator calls you before sending anyone to you."
+  },
+  "success": {
+    "sr": "Hvala! Ponuda je primljena. Koordinator će je pregledati i javiti vam se telefonom pre nego što je objavi ili poveže sa porodicom.",
+    "en": "Thank you! Your offer was received. A coordinator will review it and phone you before publishing it or matching it with a family."
+  },
+  "cardTitleField": "kind",
+  "fields": [
+    {
+      "name": "area",
+      "type": "text",
+      "required": true,
+      "public": true,
+      "max": 80,
+      "noContact": true,
+      "filter": "search",
+      "label": {
+        "sr": "Mesto i opština",
+        "en": "Town and municipality"
+      },
+      "help": {
+        "sr": "Npr. „Obrenovac, Zvečka“. Bez tačne adrese.",
+        "en": "E.g. “Obrenovac, Zvečka”. No exact address."
+      }
+    },
+    {
+      "name": "kind",
+      "type": "select",
+      "required": true,
+      "public": true,
+      "filter": "select",
+      "label": {
+        "sr": "Šta nudite",
+        "en": "What you offer"
+      },
+      "options": [
+        {
+          "value": "room",
+          "label": {
+            "sr": "Soba",
+            "en": "A room"
+          }
+        },
+        {
+          "value": "apartment",
+          "label": {
+            "sr": "Ceo stan",
+            "en": "A whole flat"
+          }
+        },
+        {
+          "value": "house",
+          "label": {
+            "sr": "Cela kuća",
+            "en": "A whole house"
+          }
+        },
+        {
+          "value": "other",
+          "label": {
+            "sr": "Drugo",
+            "en": "Other"
+          }
+        }
+      ]
+    },
+    {
+      "name": "capacity",
+      "type": "integer",
+      "required": true,
+      "public": true,
+      "min": 1,
+      "max": 30,
+      "filter": "min",
+      "label": {
+        "sr": "Broj osoba koje možete primiti",
+        "en": "How many people you can host"
+      }
+    },
+    {
+      "name": "available_from",
+      "type": "date",
+      "required": true,
+      "public": true,
+      "label": {
+        "sr": "Slobodno od",
+        "en": "Available from"
+      }
+    },
+    {
+      "name": "available_until",
+      "type": "date",
+      "public": true,
+      "notBefore": "available_from",
+      "label": {
+        "sr": "Slobodno do",
+        "en": "Available until"
+      },
+      "help": {
+        "sr": "Ostavite prazno ako ne znate.",
+        "en": "Leave empty if you don't know."
+      }
+    },
+    {
+      "name": "children_ok",
+      "type": "boolean",
+      "public": true,
+      "filter": "check",
+      "label": {
+        "sr": "Može sa decom",
+        "en": "Children welcome"
+      }
+    },
+    {
+      "name": "pets_ok",
+      "type": "boolean",
+      "public": true,
+      "filter": "check",
+      "label": {
+        "sr": "Može sa kućnim ljubimcima",
+        "en": "Pets welcome"
+      }
+    },
+    {
+      "name": "accessible",
+      "type": "boolean",
+      "public": true,
+      "filter": "check",
+      "label": {
+        "sr": "Pristupačno (bez stepenica / za osobe sa invaliditetom)",
+        "en": "Accessible (step-free / disability friendly)"
+      }
+    },
+    {
+      "name": "transport_help",
+      "type": "boolean",
+      "public": true,
+      "label": {
+        "sr": "Mogu da pomognem oko prevoza",
+        "en": "I can help with transport"
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "public": true,
+      "max": 500,
+      "noContact": true,
+      "label": {
+        "sr": "Kratak opis (javno)",
+        "en": "Short description (public)"
+      },
+      "help": {
+        "sr": "Npr. grejanje, kupatilo, sprat. Ne upisujte telefon, e-mail ni adresu — biće odbijeno.",
+        "en": "E.g. heating, bathroom, floor. Do not write a phone, e-mail or address here — it will be rejected."
+      }
+    },
+    {
+      "name": "contact_name",
+      "type": "text",
+      "required": true,
+      "public": false,
+      "max": 80,
+      "label": {
+        "sr": "Vaše ime i prezime",
+        "en": "Your full name"
+      }
+    },
+    {
+      "name": "phone",
+      "type": "phone",
+      "required": true,
+      "public": false,
+      "label": {
+        "sr": "Vaš telefon",
+        "en": "Your phone"
+      },
+      "help": {
+        "sr": "Vidi ga samo koordinator.",
+        "en": "Only the coordinator sees it."
+      }
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "public": false,
+      "label": {
+        "sr": "E-mail (nije obavezno)",
+        "en": "E-mail (optional)"
+      }
+    },
+    {
+      "name": "address",
+      "type": "text",
+      "required": true,
+      "public": false,
+      "max": 160,
+      "label": {
+        "sr": "Tačna adresa",
+        "en": "Exact address"
+      },
+      "help": {
+        "sr": "Vidi je samo koordinator.",
+        "en": "Only the coordinator sees it."
+      }
+    },
+    {
+      "name": "host_note",
+      "type": "textarea",
+      "public": false,
+      "max": 1000,
+      "label": {
+        "sr": "Napomena za koordinatora (nije javno)",
+        "en": "Note for the coordinator (not public)"
+      },
+      "help": {
+        "sr": "Npr. ako za duži boravak ne možete sami da pokrijete troškove (struja, grejanje) — koordinator će potražiti rešenje.",
+        "en": "E.g. if you cannot cover the bills (electricity, heating) for a longer stay yourself — the coordinator will look for a solution."
+      }
+    }
+  ]
+}

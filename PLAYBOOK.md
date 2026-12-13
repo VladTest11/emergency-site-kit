@@ -1,0 +1,156 @@
+# PLAYBOOK — from "disaster happened" to a working site
+
+Each step says who does it: **[you]** = by hand in a browser, **[Claude]** = ask Claude Code in this folder.
+
+## 0. First 15 minutes — before building anything
+
+1. **[Claude]** "Search what is already running for <disaster>: official channels, Red Cross, volunteer sites."
+   Do not duplicate a working effort — link to it instead (Barič: pomoczabaric.com already maps donations).
+2. **[you]** Decide the **one** need the site serves first (housing? transport? volunteers?). One need done well
+   beats five done badly.
+3. **[you]** If you can, call the local Red Cross / municipality: "I am setting up a site for X, can I forward
+   offers to you?" A working site is your introduction.
+
+## 1. Create the site
+
+**[Claude]** "Create a new fast_build site for <disaster> with modules <…>." (runs `tools/new-site.mjs`)
+
+Then fill in `sites/<slug>/site.config.json`:
+
+| Key | What to write |
+|---|---|
+| `title`, `tagline` | Neutral. **Never** a name or logo that looks like a government or Red Cross site. |
+| `controller` | Who is legally responsible for the data — your full name (or the organisation's). Required by the data-protection law. |
+| `coordinator.email` | A **separate** address for the site (e.g. a new Gmail) — not your personal one. Appears publicly. |
+| `coordinator.phone` | Optional. Only a number you can answer. |
+| `contacts` | Phone numbers. `"verified": false` shows "proverava se" until you have checked the number yourself. |
+| `links` | Official sources and other useful volunteer sites. |
+| `retentionUntil` | Date after which all data is deleted (put it in your calendar). |
+
+And `sites/<slug>/content/info.sr.md` + `info.en.md`: **only facts with a source and a date.**
+
+## 2. Database (Supabase) — once per site, about 10 minutes
+
+**[you]**, step by step. (Do not copy the schema to the clipboard before step 3: copying the generated password in
+step 2 overwrites it, and pasting the password into the SQL Editor gives "ERROR: 42601".)
+
+1. Open **https://supabase.com/dashboard** → click **"Sign in with GitHub"** (or create an account).
+2. Click the green **"New project"** button.
+   - *Organization*: the default one is fine.
+   - *Project name*: the site slug, e.g. `smestaj-baric`.
+   - *Database password*: click **"Generate a password"**, then **"Copy"**, and save it in your password manager.
+     (Claude does not need it.)
+   - *Region*: choose **"Central EU (Frankfurt)"** — keeps the data in the EU.
+   - Click **"Create new project"**. Wait 1–2 minutes until the dashboard appears.
+3. Save the password in your password manager **now**. Then **[Claude]**: "Copy the schema for <slug> to my
+   clipboard." (runs `tools/build.mjs <slug>`, then `pbcopy < sites/<slug>/schema.sql`). In the left sidebar click
+   **"SQL Editor"** (icon `>_`).
+4. Click in the big empty text area, press **Cmd+V** (pastes the schema Claude copied), then click **"Run"**
+   (bottom right, or Cmd+Enter).
+   - If a box warns about "destructive operations", click **"Run this query"** — the drops only refresh rules.
+   - Expected result at the bottom: **"Success. No rows returned"**.
+5. Create your coordinator login: left sidebar → **"Authentication"** → **"Users"** → button **"Add user"** →
+   **"Create new user"**.
+   - Email: the address you will log in with. Password: a strong one (save it).
+   - Leave **"Auto Confirm User?"** ticked. Click **"Create user"**.
+6. Make that login a coordinator: **"SQL Editor"** → **"+"** (new query) → paste this, put your e-mail between the
+   quotes, click **"Run"**:
+   ```sql
+   insert into public.admins (email) values ('your-login-email@example.com');
+   ```
+7. Stop strangers from creating accounts: **"Authentication"** → **"Sign In / Providers"** (or "Providers") →
+   switch **off** "Allow new users to sign up" → **"Save"**.
+8. Get the two values Claude needs: click the **"Connect"** button at the top of the project page (or
+   Project Settings ⚙ → **"API Keys"** / **"Data API"**).
+   - Copy the **Project URL** (looks like `https://abcdefgh.supabase.co`).
+   - Copy the **anon public** key (long text starting with `eyJ…`) — or the **publishable** key (`sb_publishable_…`)
+     if that is what you see. **Never** copy the `service_role` / secret key.
+   - Paste both to Claude: "URL: … key: …". (These two are public by design; the database rules protect the data.)
+
+**[Claude]** puts them into `site.config.json`, rebuilds, tests submitting and reading against the real database.
+
+### E-mail alerts on every new offer/request (10 minutes, strongly recommended)
+
+Needs `"alerts"` in the site config (recipient = the site's own Gmail). The e-mail carries only the entry number and
+short public fields — never names, phones, addresses or free text.
+
+1. **[you]** Log in to the site's Gmail in the browser, open **https://resend.com/signup** → **"Continue with
+   Google"** → choose the site's Gmail. Skip any "add a domain" step.
+2. **[you]** The welcome page already shows a generated key under **"Add an API key"**. Optionally click
+   **"Send email"** (a test to the same Gmail). Click the **copy icon** (two squares, not the eye) next to the key.
+3. **[you]** Immediately, in Supabase → SQL Editor (new tab), type and run — pasting the key in place of KEY:
+   `select vault.create_secret('KEY', 'resend_api_key');` → one row with an id. Never send the key to Claude.
+4. **[Claude]** copies `sites/<slug>/alerts.sql` to the clipboard (only now, so copying the key cannot overwrite it).
+5. **[you]** New SQL tab → Cmd+V → Run → "Success. No rows returned".
+6. **[you]** Submit a TEST offer on the site, check the e-mail arrives (also Spam), delete the test offer.
+
+Free Resend plan: 100 e-mails/day. Sending from `onboarding@resend.dev` only works to the Resend account's own address —
+which is exactly the alert recipient, so no domain setup is needed.
+
+## 3. Publish
+
+**[Claude]** "Deploy <slug> to GitHub Pages as repo <name>." (runs `tools/deploy-gh.sh` — it refuses a site without
+a database). The address will be `https://<your-github-name>.github.io/<repo>/`.
+Alternative without GitHub: drag the `dist/<slug>` folder onto **https://app.netlify.com/drop**.
+
+**Own domain (strongly recommended — people dictate and print the address):** pick a name without dashes and
+diacritics (`smestajbaric.com`, not `smeštaj-barič.com`). **[you]** buy it at any registrar; in the registrar's DNS
+settings delete any existing `A`/`AAAA`/`CNAME` records for `@` and `www` (often "parking" records), then add:
+
+| Type | Host / Name | Value |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | `<github-name>.github.io` |
+
+**Loopia (.rs):** the DNS editor is locked until you buy the **LoopiaDNS** upgrade (59 RSD/month as of Dec 2026).
+Domain settings → Konfiguracija → "DNS" → "ovde" → **"Nadogradnja na LoopiaDNS"** — skip every hosting package.
+Do not choose "Prosleđivanje": visitors would land on the long github.io address, likely with an HTTPS error.
+
+**[Claude]** sets `"domain": "<name>"` in the site config and re-runs the deploy. HTTPS starts working minutes to an
+hour after the DNS records are visible; re-run the deploy once more to enforce it.
+**If there is no certificate after ~30 minutes** although `dig smestajbaric.rs` and `dig www.smestajbaric.rs` show the
+right records at *both* registrar name servers: GitHub checked too early and does not retry. **[Claude]** removes and
+re-adds the domain (`gh api -X PUT repos/<owner>/<repo>/pages` with `cname` null, then the name) — the certificate
+was approved within seconds that way for smestajbaric.rs (2026-12-13).
+
+Then **[you]**: open the address on your phone, submit a test offer, log in at `…/#/admin`, publish it, check the
+public list shows no name/phone/address, then delete the test entry.
+
+## 4. Running it — every day
+
+- Open `…/#/admin` at least morning, noon and evening. **Pending** offers are not visible to anyone until you
+  click **"Objavi"**.
+- **Before publishing an offer, call the host.** Checklist:
+  - Is the address real and does the description match? Who else lives there?
+  - For how long, and what costs (should be none or utilities only)?
+  - Explain the rules: no keeping guests' documents, no work or favours in exchange, the coordinator stays in touch.
+  - **Red flags — reject:** wants only young women / only children; asks for documents or money; offers housing in
+    exchange for work; vague about the address; will not talk on the phone; the same phone appears with many offers.
+- **Requests** (people who need housing) are never public. Call them, find a suitable offer, then in the request
+  card type the offer number into **"Poveži sa ponudom br."** and click **"Poveži"**. Both rows become "Povezano" and
+  the match is logged. Give each side only the other's name and phone.
+- An offer with spare capacity can be published again from "Povezano" with **"Objavi"**.
+- **"Preuzmi CSV"** gives a spreadsheet you can hand to the Red Cross or municipality.
+- If someone reports abuse: set the offer to **"Odbij"**, write why in "Interna beleška", and if it is a crime, call 192.
+
+## 5. Something nobody predicted — a new kind of form
+
+**[Claude]** "Add a module for <need>: fields …; public: …; moderated: yes/no." Claude writes
+`modules/<id>.json`, and the form, public list, admin view and database rules all come from that file. Then rebuild,
+paste the new `schema.sql` into the SQL Editor again (it is safe to re-run), and redeploy.
+
+Field types: `text`, `textarea`, `integer` (with `min`/`max`), `date` (with `notBefore`), `select` (`options`),
+`boolean`, `phone`, `email`. Per field: `required`, `public`, `noContact` (required for public free text),
+`filter` (`search` / `select` / `min` / `check`), `label` and `help` as `{ "sr": …, "en": … }`. Write Serbian in Latin
+script only — Cyrillic is generated automatically.
+
+## 6. Closing down
+
+1. Remove the forms from `home` in the config, add a closing note to `info.sr.md`, rebuild, redeploy.
+2. On the `retentionUntil` date: SQL Editor → `select public.fb_purge(0);` (deletes everything), then delete the
+   Supabase project (Project Settings → General → Delete project) and the GitHub repo.
+3. Cancel paid extras (e.g. LoopiaDNS) and decide whether to renew the domain — an expired domain can be bought by
+   someone else and used to impersonate the site, so consider keeping it a year longer with a "closed" notice.

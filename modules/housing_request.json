@@ -1,0 +1,46 @@
+{
+  "id": "housing_request",
+  "table": "housing_requests",
+  "moderated": false,
+  "publicList": false,
+  "title": { "sr": "Tražim smeštaj", "en": "I need accommodation" },
+  "intro": {
+    "sr": "Ovaj formular vidi samo koordinator — ništa od ovoga se ne objavljuje. Koordinator će vas pozvati i predložiti proverenu ponudu. Niko ne sme da traži novac, lična dokumenta ili bilo kakvu uslugu zauzvrat. Ako ste u neposrednoj opasnosti, zovite 192 (policija) ili 194 (hitna pomoć).",
+    "en": "Only the coordinator sees this form — nothing here is published. The coordinator will call you and suggest a checked offer. Nobody may ask you for money, identity documents or any favour in return. If you are in immediate danger, call 192 (police) or 194 (ambulance)."
+  },
+  "success": {
+    "sr": "Primili smo vaš zahtev. Koordinator će vas pozvati čim pronađe odgovarajući smeštaj. Ako vas neko kontaktira u naše ime i traži novac ili dokumenta — to nismo mi.",
+    "en": "We received your request. The coordinator will call you as soon as a suitable place is found. If anyone contacts you in our name asking for money or documents — that is not us."
+  },
+  "fields": [
+    { "name": "contact_name", "type": "text", "required": true, "max": 80,
+      "label": { "sr": "Ime i prezime", "en": "Full name" } },
+    { "name": "phone", "type": "phone", "required": true,
+      "label": { "sr": "Telefon", "en": "Phone" } },
+    { "name": "household_size", "type": "integer", "required": true, "min": 1, "max": 30,
+      "label": { "sr": "Koliko vas je ukupno", "en": "How many people in total" } },
+    { "name": "children", "type": "integer", "min": 0, "max": 30,
+      "label": { "sr": "Od toga dece", "en": "Of whom children" } },
+    { "name": "needs_accessible", "type": "boolean",
+      "label": { "sr": "Treba nam smeštaj bez stepenica / za osobu sa invaliditetom", "en": "We need step-free / disability-friendly housing" } },
+    { "name": "has_pets", "type": "boolean",
+      "label": { "sr": "Imamo kućnog ljubimca", "en": "We have a pet" } },
+    { "name": "preferred_area", "type": "text", "max": 120,
+      "label": { "sr": "Gde bi vam odgovaralo", "en": "Where would suit you" },
+      "help": { "sr": "Npr. blizu Obrenovca zbog posla ili škole.", "en": "E.g. near Obrenovac for work or school." } },
+    { "name": "needed_from", "type": "date", "required": true,
+      "label": { "sr": "Potrebno od", "en": "Needed from" } },
+    { "name": "duration", "type": "select", "required": true,
+      "label": { "sr": "Koliko dugo", "en": "For how long" },
+      "options": [
+        { "value": "days", "label": { "sr": "Nekoliko dana", "en": "A few days" } },
+        { "value": "month", "label": { "sr": "Do mesec dana", "en": "Up to a month" } },
+        { "value": "longer", "label": { "sr": "Duže", "en": "Longer" } },
+        { "value": "unknown", "label": { "sr": "Ne znam još", "en": "Don't know yet" } }
+      ] },
+    { "name": "offer_ref", "type": "integer", "min": 1, "max": 1000000000,
+      "label": { "sr": "Broj ponude koja vas zanima (ako je imate)", "en": "Number of an offer you are interested in (if any)" } },
+    { "name": "notes", "type": "textarea", "max": 1000,
+      "label": { "sr": "Šta još treba da znamo", "en": "Anything else we should know" } }
+  ]
+}
