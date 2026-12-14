@@ -6,9 +6,10 @@ import { t, L, state, applyScript } from './i18n.js';
 import { db } from './db.js';
 import { formatValue } from './list.js';
 import { suggest } from './match.js';
+import { fold, placeKey, groupPlaces, placeField } from './places.js';
 
 const STATUSES = ['pending', 'approved', 'rejected', 'matched', 'closed'];
-const ui = { tab: null, status: 'pending' };
+const ui = { tab: null, status: 'pending', place: null, q: '' };
 
 export function renderAdmin(ctx) {
   const root = h('section', { class: 'page admin' }, h('p', {}, t('loading')));
@@ -85,10 +86,42 @@ async function dashboard(ctx, session) {
     }, `${lbl(module, `st_${s}`)} (${s === 'all' ? all.length : counts[s]})`)));
   const rows = ui.status === 'all' ? all : all.filter((r) => r.status === ui.status);
   const columns = ['id', 'created_at', 'status', ...module.fields.map((f) => f.name), 'admin_note'];
+  const cards = rows.map((r) => adminCard(ctx, module, r, { offers, requests: all }));
+  const pf = placeField(ctx.config, module);
   body.append(
     h('button', { class: 'btn', onclick: () => download(module.table, all, columns) }, t('export')),
-    h('div', { class: 'cards' }, rows.map((r) => adminCard(ctx, module, r, { offers, requests: all }))));
+    pf && rows.length ? placeFilter(rows, cards, pf) : null,
+    h('div', { class: 'cards' }, cards));
   return h('div', {}, head, tabs, statusBar, body);
+}
+
+// Place chips (counted over the current status tab) and a search box. They only hide cards already on the page,
+// so typing does not reload anything; the choice survives a refresh or a status change while the place still exists.
+function placeFilter(rows, cards, field) {
+  const groups = groupPlaces(rows, field);
+  if (!groups.some((g) => g.key === ui.place)) ui.place = null;
+  rows.forEach((r, i) => { cards[i].dataset.place = placeKey(r[field]).key; cards[i].dataset.text = fold(r[field]); });
+  const chips = [];
+  const apply = () => {
+    const q = fold(ui.q);
+    for (const c of cards) {
+      const hide = (ui.place !== null && c.dataset.place !== ui.place) || (q && !c.dataset.text.includes(q));
+      c.style.display = hide ? 'none' : '';
+    }
+    for (const c of chips) c.classList.toggle('active', c.dataset.place === (ui.place ?? '*'));
+  };
+  const chip = (key, label, count) => {
+    const b = h('button', { class: 'tab', 'data-place': key ?? '*', onclick: () => { ui.place = key; apply(); } }, `${label} (${count})`);
+    chips.push(b);
+    return b;
+  };
+  const el = h('div', { class: 'place-filter' },
+    h('input', { type: 'search', placeholder: t('place_search'), value: ui.q || null, oninput: (e) => { ui.q = e.target.value; apply(); } }),
+    h('div', { class: 'tabs small-tabs' },
+      chip(null, t('place_all'), rows.length),
+      groups.map((g) => chip(g.key, g.key ? g.label : t('place_none'), g.count))));
+  apply();
+  return el;
 }
 
 // Without a public list, "approved" means "checked by phone", not "published": the labels must not suggest otherwise.

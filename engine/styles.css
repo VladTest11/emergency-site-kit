@@ -124,3 +124,5 @@ footer { border-top: 1px solid var(--line); margin-top: 2rem; }
 .foot { max-width: 860px; margin: 0 auto; padding: 1rem; color: var(--muted); font-size: .9rem; }
 .foot a { margin-right: 1rem; }
 .muted { color: var(--muted); }
+.place-filter { margin: .6rem 0; }
+.place-filter input { width: 100%; max-width: 22rem; margin-bottom: .4rem; }

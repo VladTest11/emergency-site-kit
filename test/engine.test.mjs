@@ -212,3 +212,17 @@ test('build blocks a matching rule that names a field the modules do not have', 
   const broken = { ...config, matching: { ...config.matching, suggest: { ...config.matching.suggest, requires: [['has_pets', 'pets_allowed']] } } };
   assert.ok(checkConfig(broken, modules).problems.some((p) => p.includes('"pets_allowed" is not a field of housing_offer')));
 });
+
+test('admin place filter groups free-text places across case, diacritics, script and extra words', async () => {
+  const { groupPlaces, placeField, fold } = await import('../engine/places.js');
+  const rows = ['Beograd, Višnjica', 'beograd', 'Београд', 'Obrenovac', 'Opština Obrenovac', '', 'Ниш', 'Niš - centar']
+    .map((area) => ({ area }));
+  const g = groupPlaces(rows, 'area');
+  assert.deepEqual(g.map((x) => [x.key, x.count]), [['beograd', 3], ['nis', 2], ['obrenovac', 2], ['', 1]]);
+  assert.equal(g[0].label, 'Beograd');
+  assert.equal(fold('Višnjica'), fold('Вишњица'));
+  const site = JSON.parse(readFileSync(new URL('../sites/baric-2026/site.config.json', import.meta.url)));
+  const request = JSON.parse(readFileSync(new URL('../modules/housing_request.json', import.meta.url)));
+  assert.equal(placeField(site, offer), 'area');
+  assert.equal(placeField(site, request), 'preferred_area');
+});

@@ -117,6 +117,12 @@ try {
   t = await text();
   check('admin sees pending offer with private phone', t.includes('064 123 4567') && t.includes('Na čekanju (1)'));
   await shot('3-admin');
+  check('admin place filter groups the offer under Obrenovac', t.includes('Sva mesta (1)') && t.includes('Obrenovac (1)'));
+  await js(`document.querySelector('.place-filter input').value = 'beograd'; document.querySelector('.place-filter input').dispatchEvent(new Event('input'));`);
+  check('place search hides offers from other places', await js(`return document.querySelector('.card').style.display === 'none';`));
+  await js(`document.querySelector('.place-filter input').value = 'zvecka'; document.querySelector('.place-filter input').dispatchEvent(new Event('input'));`);
+  check('place search ignores diacritics', await js(`return document.querySelector('.card').style.display === '';`));
+  await js(`document.querySelector('.place-filter input').value = ''; document.querySelector('.place-filter input').dispatchEvent(new Event('input'));`);
   await js(`document.querySelector('.card textarea').value = 'Pozvan domaćin, sve u redu';`);
   await clickText('.card button', 'Sačuvaj');
   await sleep(300);
