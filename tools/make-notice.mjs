@@ -17,7 +17,14 @@ if (!slug || !qrPath) { console.error('usage: node tools/make-notice.mjs <slug> 
 
 const config = JSON.parse(readFileSync(join(ROOT, 'sites', slug, 'site.config.json'), 'utf8'));
 const n = JSON.parse(readFileSync(join(ROOT, 'sites', slug, 'outreach', 'notice.json'), 'utf8'));
-const qr = readFileSync(qrPath, 'utf8').replace(/<\?xml[^>]*>/, '');
+// The QR box is 78mm. An <svg> with width/height but no viewBox does not scale to that box: the browser
+// clips it instead, and a QR missing its right and bottom edge does not scan. Give it a viewBox from its own size.
+const qr = readFileSync(qrPath, 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<svg\b[^>]*>/, (tag) => {
+  if (/\bviewBox=/.test(tag)) return tag;
+  const w = tag.match(/\bwidth="([\d.]+)"/)?.[1], h = tag.match(/\bheight="([\d.]+)"/)?.[1];
+  if (!w || !h) throw new Error('QR svg has neither viewBox nor width/height; cannot scale it');
+  return tag.replace(/\s(width|height)="[^"]*"/g, '').replace('<svg', `<svg viewBox="0 0 ${w} ${h}"`);
+});
 const address = config.domain || 'adresa-sajta';
 const email = config.coordinator?.email || '';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
