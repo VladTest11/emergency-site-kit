@@ -9,22 +9,27 @@
 
 ## Do not go back to Barič on your own
 
-The Emergency Staff has **strictly banned entry into the evacuated zone** ([notice, 13 December](https://obrenovac.rs/obavestenje-staba-za-vanredne-situacije-stroga-zabrana-ulaska-u-evakuisanu-zonu-i-apel-gradjanima/)). Houses may collapse and unexploded material may remain. Return only when the authorities say it is safe.
+Entry into the evacuated Barič zone is **banned**. The only exception is Barič residents collecting personal documents and valuables — **only by organised transport with a police escort**, departing from two places: **Vašarište and Duboko**. No private vehicles. Entry is at your own risk and the stay must be as short as possible ([notice, 14 December](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-obavestenje-za-stanovnike-barica/)).
+
+- Houses may collapse and unexploded material may remain.
+- The City Public Health Institute **advises against staying in the evacuated zone for long** — it can irritate the eyes and airways ([air measurement report, 14 December](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-izvestaj-nakon-merenja-kvaliteta-vazduha/)).
+- The Ministry of the Interior asks that **no drones be flown over Barič** — they endanger rescue teams.
 
 ## Where evacuated people are housed
 
-- According to the Red Cross, 361 people are housed in three schools in Obrenovac — Prva osnovna škola Obrenovac, OŠ "Jefimija" and OŠ "Jovan Jovanović Zmaj" (13 December).
-- Belgrade's mayor announced that **Hall 3 of the Belgrade Fair** takes in families from Barič from 13 December (beds set up by the Red Cross), and Hall 2 foreign workers. It is also meant for people leaving hospital with nowhere to return to.
+- On 13 December the Emergency Staff **moved people from the Obrenovac schools to Hall 3 of the Belgrade Fair**, where they have temporary accommodation ([notice, 13 December](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-premestanje-gradjana-iz-obrenovackih-skola-na-beogradski-sajam-bez-nastave-u-ponedeljak-i-utorak/)). The Fair is also meant for people leaving hospital with nowhere to return to.
 - If you need housing, call the official lines above. This site is an additional option — housing with people who offer it.
 
 ## Water
 
-Tap water from the Obrenovac network (including Barič) is **still not for drinking, cooking or personal hygiene** — sanitary use only. The same applies to private wells in Obrenovac municipality. Use bottled water or water from tankers — [tanker schedule](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-raspored-cisterni-sa-pijacom-vodom-na-teritoriji-gradske-opstine-obrenovac/). Belgrade city water is safe. Air measurements showed no elevated levels of harmful substances.
+Tap water from the Obrenovac network (including Barič) is **still not for drinking or cooking** — use it only for personal hygiene and sanitary needs ([notice, 14 December](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-raspored-cisterni-sa-pijacom-vodom/)). The same applies to private wells in Obrenovac municipality. Use bottled water or water from tankers — [tanker locations](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-raspored-cisterni-sa-pijacom-vodom/). Packaged water can be collected at the "Obrenovac" Sports and Cultural Centre. Belgrade city water is safe.
 
 ## How to help best
 
-- **Do not bring more goods to Obrenovac.** The Red Cross says enough has arrived and it needs sorting.
-- **Money** to the dedicated Red Cross of Serbia account helps most — check the account number only on the [Red Cross of Serbia website](https://www.redcross.org.rs/), never copy it from messages or social media.
+- **Do not bring goods to Obrenovac.** The municipality has paused accepting donations. To give equipment, food or hygiene items, send a list to **prijempomoci@mup.gov.rs** ([notice, 13 December](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-privremeno-obustavljen-prijem-donacija-u-obrenovcu/)).
+- **Money:** the Government of Serbia has opened a dedicated account for people affected by the Barič disaster — copy the account number only from the [official municipality page](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-otvoren-namenski-racun-za-pomoc-gradjanima-pogodjenim-nesrecom-u-baricu/). Never copy account numbers from messages or social media.
+- You can also give to the dedicated Red Cross of Serbia account — check the number only on the [Red Cross of Serbia website](https://www.redcross.org.rs/).
+- **Volunteers:** the Obrenovac municipal Youth Office keeps a volunteer register — [call and contact](https://obrenovac.rs/poziv-za-volontere-zajedno-za-obrenovac/).
 - If you have free space, offer it through this site.
 - A volunteer map for blood donation and donations: [pomoczabaric.com](https://pomoczabaric.com/).
 
@@ -35,10 +40,15 @@ The finance minister announced that after the damage assessment the state will p
 ## Sources
 
 - [Obrenovac municipality: information line](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-telefon-za-sve-informacije-povodom-nocasnjeg-dogadjaja-u-baricu/)
-- [Obrenovac municipality: entry ban](https://obrenovac.rs/obavestenje-staba-za-vanredne-situacije-stroga-zabrana-ulaska-u-evakuisanu-zonu-i-apel-gradjanima/)
-- [Kurir: Emergency Staff — 95% evacuated, call centre](https://www.kurir.rs/vesti/drustvo/10190225/gradska-opstina-obrenovac-u-privremenom-smestaju-oko-300-osoba-otovren-kol-centar)
-- [192.rs: 361 people in three schools, Fair preparations](https://192.rs/vesti/vesti/31143/na-beogradskom-sajmu-u-toku-pripreme-za-smestaj-gradana-iz-barica-u-tri-skole-u-obrenovcu-smestena-361-osoba/vest)
+- [Obrenovac municipality: notice for Barič residents (14 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-obavestenje-za-stanovnike-barica/)
+- [Obrenovac municipality: air quality measurement (14 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-izvestaj-nakon-merenja-kvaliteta-vazduha/)
+- [Obrenovac municipality: Ministry of the Interior appeal — no drones (14 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-apel-mup-a/)
+- [Obrenovac municipality: move to the Belgrade Fair (13 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-premestanje-gradjana-iz-obrenovackih-skola-na-beogradski-sajam-bez-nastave-u-ponedeljak-i-utorak/)
+- [Obrenovac municipality: tankers and water (14 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-raspored-cisterni-sa-pijacom-vodom/)
+- [Obrenovac municipality: donations paused (13 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-privremeno-obustavljen-prijem-donacija-u-obrenovcu/)
+- [Obrenovac municipality: dedicated account (14 Dec)](https://obrenovac.rs/vanredna-situacija-u-obrenovcu-otvoren-namenski-racun-za-pomoc-gradjanima-pogodjenim-nesrecom-u-baricu/)
+- [Obrenovac municipality: call for volunteers (14 Dec)](https://obrenovac.rs/poziv-za-volontere-zajedno-za-obrenovac/)
+- [Kurir: Emergency Staff call centre](https://www.kurir.rs/vesti/drustvo/10190225/gradska-opstina-obrenovac-u-privremenom-smestaju-oko-300-osoba-otovren-kol-centar)
 - [N1: mayor on Halls 2 and 3](https://n1info.rs/vesti/aleksandar-sapic-beogradski-sajam-baric)
-- [Kurir: Red Cross — stop bringing goods](https://www.kurir.rs/vesti/drustvo/10190244/crveni-krst-apel-pomoc-obrenovac-baric)
-- [Nova: Obrenovac water for technical use only](https://nova.rs/vesti/drustvo/da-li-je-voda-u-beogradu-bezbedna-za-pice-jkp-vodovod-tvrdi-da-jeste-osim-u-obrenovcu-gde-se-moze-koristiti-samo-kao-tehnicka-voda/)
+- [Nova: Obrenovac water](https://nova.rs/vesti/drustvo/da-li-je-voda-u-beogradu-bezbedna-za-pice-jkp-vodovod-tvrdi-da-jeste-osim-u-obrenovcu-gde-se-moze-koristiti-samo-kao-tehnicka-voda/)
 - [B92: finance minister on rebuilding aid](https://www.b92.net/info/politika/293017/mali-o-tragediji-u-baricu-vlada-ce-nakon-procene-stete-obezbediti-pomoc-svima-koji-su-ostali-bez-svog-doma/vest)
