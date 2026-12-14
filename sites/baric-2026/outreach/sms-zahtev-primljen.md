@@ -1,6 +1,6 @@
 # SMS to a family that sent a housing request, while there is no offer for them yet
 
-First sent 2026-12-13 to the first family. Replace [ime] with your name. A call is better for the first contact if
+Replace [ime] with your name. A call is better for the first contact if
 you can manage it. Send this text if they don't answer, or as a follow-up. Afterwards, write "SMS poslat <datum>" in
 the request's "Interna beleška" in the admin page.
 
